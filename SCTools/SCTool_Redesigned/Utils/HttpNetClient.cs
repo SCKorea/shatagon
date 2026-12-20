@@ -1,5 +1,4 @@
 using System;
-using System.Net;
 using System.Net.Http;
 
 namespace SCTool_Redesigned.Utils
@@ -12,7 +11,6 @@ namespace SCTool_Redesigned.Utils
 
         private static HttpClient CreateHttpClient()
         {
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
             HttpClientHandler handler = new HttpClientHandler();
             HttpClient client = new HttpClient(handler);
 

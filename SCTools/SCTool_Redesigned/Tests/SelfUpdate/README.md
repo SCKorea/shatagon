@@ -6,11 +6,12 @@ Run the regression checks from Windows PowerShell with the .NET SDK installed:
 
 The script builds headless fixtures from the production updater sources. It tests
 release asset selection, download size/hash/interruption handling, executable
-identity and version checks, single-file and ordinary builds, failed helper
-startup, missing update files, startup crashes, version mismatches and a locked
-installed executable. Failure cases must preserve the old executable and download
-only once. Success cases must start the newer version and remove update files.
-The locked-file case takes about 30 seconds.
+identity and version checks, single-file and ordinary builds via in-process
+rename-swap, missing update files, startup crashes, assembly version mismatches
+and a locked installed executable. Failure cases must preserve the old executable,
+clean up temporary files (`updates/`, `Shatagon.exe.old`, `Shatagon.exe.new`), and
+download only once. Success cases must start the newer version and remove all
+update staging files.
 
 Artifacts and bundle extraction stay under the application's `bin` directory.
 Fixtures use a fake release repository and do not contact GitHub, start the WPF

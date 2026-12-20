@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
-
 using SCTool_Redesigned.Update;
 
 internal static class Runner
@@ -30,13 +29,12 @@ internal static class Runner
                     Console.WriteLine("All self-update unit checks passed.");
                     return 0;
                 }
-                await CheckProcess(root, cases, "single-file success", "old-single", "", "new-single", "1.4.1.3", false);
-                await CheckProcess(root, cases, "일반 빌드 with spaces", "old-multi", "", "new-single", "1.4.1.3", false);
-                await CheckProcess(root, cases, "missing update", "old-single", "missing-update", "new-single", "1.4.1.2", true);
-                await CheckProcess(root, cases, "startup crash rollback", "old-single", "startup-crash", "new-single", "1.4.1.2", true);
-                await CheckProcess(root, cases, "assembly version rollback", "old-single", "", "wrong-version", "1.4.1.2", true);
-                await CheckProcess(root, cases, "helper exits before ready", "old-multi", "helper-exits", "new-single", "1.4.1.2", false, "LaunchScriptError");
-                await CheckProcess(root, cases, "locked target", "old-single", "", "new-single", "1.4.1.2", true, locked: true);
+                await CheckProcess(root, cases, "single-file success", "old-single", "", "new-single", "1.4.1.3", "Continue");
+                await CheckProcess(root, cases, "일반 빌드 with spaces", "old-multi", "", "new-single", "1.4.1.3", "Continue");
+                await CheckProcess(root, cases, "missing update", "old-single", "missing-update", "new-single", "1.4.1.2", "InvalidPackage");
+                await CheckProcess(root, cases, "startup crash rollback", "old-single", "startup-crash", "new-single", "1.4.1.2", "LaunchFailed");
+                await CheckProcess(root, cases, "assembly version rollback", "old-single", "", "wrong-version", "1.4.1.2", "LaunchFailed");
+                await CheckProcess(root, cases, "locked target", "old-single", "", "new-single", "1.4.1.2", "ReplaceFailed", locked: true);
             }
             else
             {
@@ -73,16 +71,9 @@ internal static class Runner
         if (OperatingSystem.IsWindows())
         {
             var verified = await updater.DownloadVersionAsync(update, CancellationToken.None, new ProgressSink());
-            Require(updater.ScheduleInstallUpdate(update, verified), "verified release could not be scheduled");
-            Require(updater.GetScheduledUpdateInfo()?.GetVersion() == update.GetVersion(), "scheduled release metadata could not be read back");
-            Console.WriteLine("PASS: verified release scheduling and JSON metadata round trip");
+            Require(File.Exists(verified) && File.ReadAllBytes(verified).SequenceEqual(payload), "verified download path/content mismatch");
+            Console.WriteLine("PASS: verified release download and single-pass PE validation");
         }
-
-        UpdateProcessHelper.HandleApplicationStartup(new[] { "--update-finished", "2147480000", "1" });
-        Require(await updater.CheckForUpdateVersionAsync(CancellationToken.None) == null, "failed restart offered another automatic update");
-        UpdateProcessHelper.HandleApplicationStartup([]);
-        Require(await updater.CheckForUpdateVersionAsync(CancellationToken.None) != null, "a later normal start did not retry");
-        Console.WriteLine("PASS: failed restart skips automatic update; normal start retries");
 
         foreach (var fault in new[] { "size", "digest", "interrupted" })
         {
@@ -129,17 +120,19 @@ internal static class Runner
     }
 
     private static async Task CheckProcess(string root, string cases, string name, string oldFixture, string fault,
-        string incomingFixture, string expectedVersion, bool expectedFailure, string expectedStatus = "Continue", bool locked = false)
+        string incomingFixture, string expectedVersion, string expectedStatus, bool locked = false)
     {
         var directory = Path.Combine(cases, name);
         Directory.CreateDirectory(directory);
         foreach (var file in Directory.GetFiles(Path.Combine(root, "fixtures", oldFixture)))
             File.Copy(file, Path.Combine(directory, Path.GetFileName(file)));
         var executable = Path.Combine(directory, "Shatagon.exe");
+        var incomingExe = Path.Combine(root, "fixtures", incomingFixture, "Shatagon.exe");
         var before = SHA256.HashData(File.ReadAllBytes(executable));
+        var expectedNewHash = SHA256.HashData(File.ReadAllBytes(incomingExe));
         File.WriteAllText(Path.Combine(directory, "scenario.json"), JsonConvert.SerializeObject(new
         {
-            Incoming = Path.Combine(root, "fixtures", incomingFixture, "Shatagon.exe"),
+            Incoming = incomingExe,
             Fault = fault
         }));
         using var targetLock = locked ? new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.Read) : null;
@@ -155,13 +148,17 @@ internal static class Runner
         while (!File.Exists(resultPath))
             await Task.Delay(100, timeout.Token);
         var result = JsonConvert.DeserializeObject<Result>(File.ReadAllText(resultPath))!;
-        Require(result.Version == expectedVersion && result.UpdateFailed == expectedFailure &&
-            result.Status == expectedStatus && result.Error == null, $"{name}: unexpected result {File.ReadAllText(resultPath)}");
+        Require(result.Version == expectedVersion && result.Status == expectedStatus && result.Error == null,
+            $"{name}: unexpected result {File.ReadAllText(resultPath)}");
         Require(File.ReadAllText(Path.Combine(directory, "downloads.txt")) == "1", $"{name}: automatic update retried");
+        Require(!Directory.Exists(Path.Combine(directory, "updates")), $"{name}: updates directory was not cleaned up");
+        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.old")), $"{name}: Shatagon.exe.old was left behind");
+        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.new")), $"{name}: Shatagon.exe.new was left behind");
+        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.failed")), $"{name}: Shatagon.exe.failed was left behind");
         if (expectedVersion == "1.4.1.2")
             Require(SHA256.HashData(File.ReadAllBytes(executable)).SequenceEqual(before), $"{name}: original executable was not preserved");
         else
-            Require(!Directory.Exists(Path.Combine(directory, "updates")), $"{name}: successful update was not cleaned up");
+            Require(SHA256.HashData(File.ReadAllBytes(executable)).SequenceEqual(expectedNewHash), $"{name}: updated executable bytes mismatch");
         Console.WriteLine($"PASS: {name}");
     }
 
@@ -173,7 +170,6 @@ internal static class Runner
     private sealed class Result
     {
         public string Version { get; set; } = "";
-        public bool UpdateFailed { get; set; }
         public string Status { get; set; } = "";
         public string? Error { get; set; }
     }

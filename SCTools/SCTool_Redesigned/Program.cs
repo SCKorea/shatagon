@@ -7,9 +7,6 @@ namespace SCTool_Redesigned
         [STAThread]
         private static int Main(string[] args)
         {
-            if (UpdateProcessHelper.IsUpdateHelperInvocation(args))
-                return UpdateProcessHelper.RunUpdateHelper(args);
-
             UpdateProcessHelper.HandleApplicationStartup(args);
 
             var app = new App();

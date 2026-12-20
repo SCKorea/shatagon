@@ -1,6 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -14,30 +15,34 @@ namespace SCTool_Redesigned.Pages
     /// </summary>
     public partial class updatePatcher : Page
     {
-        private static CustomApplicationUpdater _updater = new(GetUpdateRepository(), App.ExecutableDir, new CustomPackageVerifier());
-        private static CancellationTokenSource _cancellationToken = new();  //TODO: Dispose, cancel when exit
+        private readonly CustomApplicationUpdater _updater;
+        private readonly CancellationTokenSource _cancellationToken = new();
+
         public updatePatcher()
         {
             InitializeComponent();
-
-            TryUpdateAsync();
+            _updater = new CustomApplicationUpdater(GetUpdateRepository(), App.ExecutableDir!, new CustomPackageVerifier());
+            Unloaded += Page_Unloaded;
+            _ = TryUpdateAsync();
         }
 
-        private async void TryUpdateAsync()
+        private void Page_Unloaded(object sender, RoutedEventArgs e)
         {
+            _cancellationToken.Cancel();
+            _cancellationToken.Dispose();
+            _updater.Dispose();
+        }
+
+        private async Task TryUpdateAsync()
+        {
+            var restarting = false;
             try
             {
 #if (!DEBUG)
-                if (UpdateProcessHelper.UpdateFailed)
-                {
-                    App.Logger.Error("Self-update failed. Continuing with the current version without retrying this startup.");
-                    MessageBox.Show(Properties.Resources.MSG_Desc_ApplicationUpdateFailed, App.Name);
-                    return;
-                }
-
                 App.Logger.Info("Check for program updates.");
 
-                var availableUpdate = await _updater.CheckForUpdateVersionAsync(_cancellationToken.Token);
+                var token = _cancellationToken.Token;
+                var availableUpdate = await _updater.CheckForUpdateVersionAsync(token);
 
                 ProgBar.Value = ProgBar.Minimum;
 
@@ -48,62 +53,58 @@ namespace SCTool_Redesigned.Pages
                     App.Logger.Info("Current Version: " + App.Version?.ToString(4));
 
                     var downloadDialogAdapter = new DownloadProgressDialogAdapter(this);
-                    var filePath = await _updater.DownloadVersionAsync(availableUpdate, _cancellationToken.Token, downloadDialogAdapter);
+                    var filePath = await _updater.DownloadVersionAsync(availableUpdate, token, downloadDialogAdapter);
+                    var result = await _updater.ApplyUpdateAsync(availableUpdate, filePath, token);
 
-                    if (!_updater.ScheduleInstallUpdate(availableUpdate, filePath))
-                        throw new InvalidOperationException($"Failed to schedule update {availableUpdate.GetVersion()}.");
-
-                    if (await InstallScheduledUpdateAsync())
+                    if (result == InstallUpdateStatus.Success)
                     {
+                        restarting = true;
                         Windows.MainWindow.UI.Quit();
+                        return;
                     }
+
+                    App.Logger.Error($"Failed to apply self-update: {result}");
+                    MessageBox.Show(Properties.Resources.MSG_Desc_ApplicationUpdateFailed, App.Name);
                     return;
                 }
 
                 ProgBar.Value = ProgBar.Maximum;
-
                 App.Logger.Info("Program is the latest version.");
+#else
+                await Task.CompletedTask;
 #endif
-
             }
-            catch (Exception exception) //TODO: write log and label text, but not on MessageBox
+            catch (OperationCanceledException)
             {
-                App.Logger.Error(exception.Message);
-
-                if (exception is HttpRequestException)
-                {
-                    MessageBox.Show($"{Properties.Resources.Localization_Download_ErrorTitle}" + '\n' + exception.Message, $"{Properties.Resources.Localization_Update_ErrorTitle}");
-                }
-
-                MessageBox.Show($"{Properties.Resources.MSG_Title_GeneralError}:{exception.Message}", $"{Properties.Resources.Localization_Update_ErrorTitle}");
+                App.Logger.Info("Program update check canceled.");
+            }
+            catch (HttpRequestException exception)
+            {
+                App.Logger.Error(exception, "Network error while updating application.");
+                MessageBox.Show($"{Properties.Resources.Localization_Download_ErrorTitle}\n{exception.Message}", Properties.Resources.Localization_Update_ErrorTitle);
+            }
+            catch (Exception exception)
+            {
+                App.Logger.Error(exception, "Unexpected error while updating application.");
+                MessageBox.Show($"{Properties.Resources.MSG_Title_GeneralError}:{exception.Message}", Properties.Resources.Localization_Update_ErrorTitle);
             }
             finally
             {
-                NextPhase();
+                if (!restarting)
+                {
+                    NextPhase();
+                }
             }
-        }
-
-        private static async Task<bool> InstallScheduledUpdateAsync()
-        {
-            var result = await _updater.InstallScheduledUpdateAsync(_cancellationToken.Token);
-
-            if (result != InstallUpdateStatus.Success)
-            {
-                App.Logger.Error($"Failed to prepare self-update: {result}");
-                MessageBox.Show(Properties.Resources.MSG_Desc_ApplicationUpdateFailed, App.Name);
-                return false;
-            }
-            return true;
         }
 
         private static IUpdateRepository GetUpdateRepository()
         {
-            var repository = "SCKorea/Shatagon";
-            var updateRepository = new ApplicationUpdateRepository(HttpNetClient.Client, App.Name, repository);
-
-            updateRepository.AllowPreReleases = false;
-            updateRepository.SetCurrentVersion(App.Version.ToString(4));
-
+            const string repository = "SCKorea/Shatagon";
+            var updateRepository = new ApplicationUpdateRepository(HttpNetClient.Client, App.Name ?? "Shatagon", repository)
+            {
+                AllowPreReleases = false
+            };
+            updateRepository.SetCurrentVersion(App.Version?.ToString(4) ?? "0.0.0.0");
             return updateRepository;
         }
 
@@ -130,6 +131,7 @@ namespace SCTool_Redesigned.Pages
         public void ReportContentSize(long value)
         {
             _totalContentSize = value;
+            _downloadedSize = 0;
             UpdateDialogTaskInfo();
         }
 
@@ -141,17 +143,28 @@ namespace SCTool_Redesigned.Pages
 
         private void UpdateDialogTaskInfo()
         {
-            float downloadSizeMBytes = (float)_downloadedSize / (1024 * 1024);
-            if (_totalContentSize > 0)
+            var downloaded = _downloadedSize;
+            var total = _totalContentSize;
+            void Update()
             {
-                _dialog.ProgBar.Value = _downloadedSize * _dialog.ProgBar.Maximum / _totalContentSize;
-                float contentSizeMBytes = (float)_totalContentSize / (1024 * 1024);
-                _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB/{contentSizeMBytes:0.00} MB";
+                var downloadSizeMBytes = (float)downloaded / (1024 * 1024);
+                _dialog.ProgBar.IsIndeterminate = total <= 0;
+                if (total > 0)
+                {
+                    _dialog.ProgBar.Value = downloaded * _dialog.ProgBar.Maximum / total;
+                    var contentSizeMBytes = (float)total / (1024 * 1024);
+                    _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB/{contentSizeMBytes:0.00} MB";
+                }
+                else
+                {
+                    _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB";
+                }
             }
-            else
-            {
-                _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB";
-            }
+
+            if (_dialog.Dispatcher.CheckAccess())
+                Update();
+            else if (!_dialog.Dispatcher.HasShutdownStarted)
+                _dialog.Dispatcher.BeginInvoke(new Action(Update));
         }
     }
 }

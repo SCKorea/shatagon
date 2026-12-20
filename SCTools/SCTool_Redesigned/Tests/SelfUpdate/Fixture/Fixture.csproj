@@ -28,6 +28,5 @@
     <Compile Include="../../../Update/UpdateInfo.cs" Link="UpdateInfo.cs" />
     <Compile Include="../../../Update/UpdateRepositoryType.cs" Link="UpdateRepositoryType.cs" />
     <Compile Include="../../../Utils/FileUtils.cs" Link="FileUtils.cs" />
-    <Compile Include="../../../Utils/JsonHelper.cs" Link="JsonHelper.cs" />
   </ItemGroup>
 </Project>

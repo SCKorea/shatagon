@@ -7,19 +7,14 @@ internal static class Program
     private static int Main(string[] args)
     {
         var directory = Path.GetDirectoryName(Environment.ProcessPath!)!;
-        if (UpdateProcessHelper.IsUpdateHelperInvocation(args))
-        {
-            var installDirectory = Directory.GetParent(Directory.GetParent(directory)!.FullName)!.FullName;
-            if (ReadScenario(installDirectory).Fault == "helper-exits")
-                return 31;
-            return UpdateProcessHelper.RunUpdateHelper(args);
-        }
-
         var scenario = ReadScenario(directory);
-        if (scenario.Fault == "startup-crash" && args.Length >= 3 && args[0] == "--update-finished" && args[2] == "0")
+
+        // Simulate a new executable crashing immediately on handoff before acknowledging startup.
+        if (scenario.Fault == "startup-crash" && args.Length >= 1 && args[0] == "--update-handoff")
             return 32;
 
         UpdateProcessHelper.HandleApplicationStartup(args);
+
         var version = Assembly.GetExecutingAssembly().GetName().Version!.ToString(4);
         try
         {
@@ -33,17 +28,16 @@ internal static class Program
             }
 
             var downloaded = updater.DownloadVersionAsync(available, CancellationToken.None, new ProgressSink()).GetAwaiter().GetResult();
-            if (!updater.ScheduleInstallUpdate(available, downloaded))
-                throw new InvalidOperationException("Scheduling failed.");
-            var install = updater.InstallScheduledUpdate();
-            if (install != InstallUpdateStatus.Success)
+            if (scenario.Fault == "missing-update")
+                File.Delete(downloaded);
+
+            var status = updater.ApplyUpdateAsync(available, downloaded, CancellationToken.None).GetAwaiter().GetResult();
+            if (status != InstallUpdateStatus.Success)
             {
-                WriteResult(directory, version, install.ToString(), null);
+                WriteResult(directory, version, status.ToString(), null);
                 return 0;
             }
 
-            if (scenario.Fault == "missing-update")
-                File.Delete(downloaded);
             return 0;
         }
         catch (Exception exception)
@@ -62,7 +56,6 @@ internal static class Program
         File.WriteAllText(temporary, JsonConvert.SerializeObject(new
         {
             Version = version,
-            UpdateFailed = UpdateProcessHelper.UpdateFailed,
             Status = status,
             Error = error
         }));
