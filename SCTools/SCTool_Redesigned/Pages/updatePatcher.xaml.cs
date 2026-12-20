@@ -26,6 +26,7 @@ namespace SCTool_Redesigned.Pages
 
         private async void TryUpdateAsync()
         {
+            var restarting = false;
             try
             {
 #if (!DEBUG)
@@ -45,22 +46,23 @@ namespace SCTool_Redesigned.Pages
                 if (availableUpdate != null)
                 {
                     App.Logger.Info("Program is not the latest version.");
-                    App.Logger.Info("New Version found: "+availableUpdate.GetVersion());
+                    App.Logger.Info("New Version found: " + availableUpdate.GetVersion());
                     App.Logger.Info("Current Version: " + App.Version?.ToString(4));
 
-                    //FIXME:
                     var downloadDialogAdapter = new DownloadProgressDialogAdapter(null, this);
                     var filePath = await _updater.DownloadVersionAsync(availableUpdate, _cancellationToken.Token, downloadDialogAdapter);
+                    var result = await _updater.ApplyUpdateAsync(availableUpdate, filePath, _cancellationToken.Token);
 
-                    if (!_updater.ScheduleInstallUpdate(availableUpdate, filePath))
-                        throw new InvalidOperationException($"Failed to schedule update {availableUpdate.GetVersion()}.");
-
-                    if (await InstallScheduledUpdateAsync())
+                    if (result == InstallUpdateStatus.Success)
                     {
                         GoogleAnalytics.Hit(App.Settings.UUID, "/update", "Program Update");
-
+                        restarting = true;
                         Windows.MainWindow.UI.Quit();
+                        return;
                     }
+
+                    App.Logger.Error($"Failed to apply bridge migration: {result}");
+                    MessageBox.Show(Properties.Resources.MSG_Desc_ApplicationUpdateFailed, App.Name);
                     return;
                 }
 
@@ -83,21 +85,11 @@ namespace SCTool_Redesigned.Pages
             }
             finally
             {
-                NextPhase();
+                if (!restarting)
+                {
+                    NextPhase();
+                }
             }
-        }
-
-        private static async Task<bool> InstallScheduledUpdateAsync()
-        {
-            var result = await _updater.InstallScheduledUpdateAsync(_cancellationToken.Token);
-
-            if (result != InstallUpdateStatus.Success)
-            {
-                App.Logger.Error($"Failed to prepare self-update: {result}");
-                MessageBox.Show(Properties.Resources.MSG_Desc_ApplicationUpdateFailed, App.Name);
-                return false;
-            }
-            return true;
         }
 
         private static IUpdateRepository GetUpdateRepository()

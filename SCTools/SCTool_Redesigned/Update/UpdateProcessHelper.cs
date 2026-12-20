@@ -3,84 +3,52 @@ using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using NSW.StarCitizen.Tools.Lib.Helpers;
+using NSW.StarCitizen.Tools.Lib.Update;
 
 namespace SCTool_Redesigned.Update
 {
     internal static class UpdateProcessHelper
     {
-        internal const string UpdateHelperArgument = "--update-helper";
-        private const string UpdateFinishedArgument = "--update-finished";
-        private const string InstalledExecutableName = "Shatagon.exe";
-        private const string UpdateHelperDirectoryPrefix = "helper-";
-        private const string StartupPipePrefix = "shatagon-update-";
+        private const string LegacyUpdateFinishedArgument = "--update-finished";
+        private const string LegacyHelperDirectoryPrefix = "helper-";
+        private const string LegacyStartupPipePrefix = "shatagon-update-";
+
+        private const string HandoffArgument = "--update-handoff";
+        private const string HandoffPipePrefix = "olisar-update-";
+
+        internal const string CurrentExecutableName = "Shatagon.exe";
+        internal const string TargetExecutableName = "Olisar.exe";
+        private const string BackupExecutableName = "Olisar.exe.old";
+        private const string PreviousTargetBackupName = "Olisar.exe.prev";
+        private const string StagedExecutableName = "Olisar.exe.new";
+        private const string FailedExecutableName = "Olisar.exe.failed";
+
         internal static bool UpdateFailed { get; private set; }
-
-        internal static bool IsUpdateHelperInvocation(string[] args) =>
-            args.Length > 0 && string.Equals(args[0], UpdateHelperArgument, StringComparison.Ordinal);
-
-        internal static int RunUpdateHelper(string[] args)
-        {
-            if (args.Length != 5 ||
-                !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var parentProcessId) ||
-                parentProcessId <= 0 || !ReleaseVersion.TryParse(args[2], out _) ||
-                !TryParseHash(args[3], out var expectedHash) || !IsStartupPipeName(args[4]))
-            {
-                return 2;
-            }
-
-            if (!TryGetHelperPaths(out var helperPath, out var updatesDirectory, out var installDirectory))
-                return 3;
-
-            var installedExecutable = Path.Combine(installDirectory, InstalledExecutableName);
-            var sourcePath = Path.Combine(updatesDirectory, InstalledExecutableName);
-            var backupPath = Path.Combine(Path.GetDirectoryName(helperPath)!, "previous.exe");
-            try
-            {
-                if (!ReleaseVersion.IsNewer(args[2], Assembly.GetExecutingAssembly().GetName().Version!.ToString(4)) ||
-                    !new CustomPackageVerifier().VerifyPackage(updatesDirectory, args[2]) ||
-                    !CryptographicOperations.FixedTimeEquals(ComputeHash(sourcePath), expectedHash) ||
-                    !NotifyStartup(args[4], "ready"))
-                {
-                    return 3;
-                }
-            }
-            catch (Exception exception)
-            {
-                Trace.WriteLine($"Failed to prepare the update helper: {exception}");
-                return 3;
-            }
-
-            if (!WaitForParentProcess(parentProcessId, installedExecutable))
-                return 4;
-
-            var updateInstalled = false;
-            try
-            {
-                updateInstalled = ReplaceInstalledExecutable(sourcePath, installedExecutable, backupPath, expectedHash);
-            }
-            catch (Exception exception)
-            {
-                Trace.WriteLine($"Failed to replace the installed executable: {exception}");
-            }
-
-            if (updateInstalled && StartInstalledApplication(installedExecutable, args[2]))
-                return 0;
-
-            if (File.Exists(backupPath) && !RestoreInstalledExecutable(backupPath, installedExecutable))
-                return 5;
-
-            return File.Exists(installedExecutable) && StartInstalledApplication(installedExecutable) ? 1 : 5;
-        }
 
         internal static void HandleApplicationStartup(string[] args)
         {
             UpdateFailed = false;
-            RemoveLegacyUpdateBatch();
+
+            var executablePath = Environment.ProcessPath;
+            var installDirectory = string.IsNullOrWhiteSpace(executablePath)
+                ? null
+                : Path.GetDirectoryName(executablePath);
+
+            if (!string.IsNullOrWhiteSpace(installDirectory))
+            {
+                TryDeleteFile(Path.Combine(installDirectory, "update.bat"));
+                TryDeleteFile(Path.Combine(installDirectory, BackupExecutableName));
+                TryDeleteFile(Path.Combine(installDirectory, PreviousTargetBackupName));
+                TryDeleteFile(Path.Combine(installDirectory, StagedExecutableName));
+                TryDeleteFile(Path.Combine(installDirectory, FailedExecutableName));
+            }
 
             if (args.Length is not (3 or 4) ||
-                !string.Equals(args[0], UpdateFinishedArgument, StringComparison.Ordinal) ||
+                !string.Equals(args[0], LegacyUpdateFinishedArgument, StringComparison.Ordinal) ||
                 !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var helperProcessId) ||
                 !int.TryParse(args[2], NumberStyles.None, CultureInfo.InvariantCulture, out var updateStatus) ||
                 helperProcessId <= 0)
@@ -94,225 +62,343 @@ namespace SCTool_Redesigned.Update
                 return;
             }
 
-            // Acknowledge before waiting: the helper waits for this process to reach Main.
-            if (args.Length == 4 && (!IsStartupPipeName(args[3]) ||
+            // Acknowledge before waiting: the 1.4.2.1 update helper waits for this process to reach Main.
+            if (args.Length == 4 && (!IsLegacyStartupPipeName(args[3]) ||
                 !NotifyStartup(args[3], Assembly.GetExecutingAssembly().GetName().Version!.ToString(4))))
             {
                 UpdateFailed = true;
                 return;
             }
 
-            var executablePath = Environment.ProcessPath;
-            var installDirectory = string.IsNullOrWhiteSpace(executablePath)
-                ? null
-                : Path.GetDirectoryName(executablePath);
             if (string.IsNullOrWhiteSpace(installDirectory) || !WaitForHelperProcess(helperProcessId, installDirectory))
                 return;
 
             DeleteUpdatesDirectory(Path.Combine(installDirectory, "updates"));
         }
 
-        private static bool TryGetHelperPaths(out string helperPath, out string updatesDirectory, out string installDirectory)
+        internal static async Task<InstallUpdateStatus> ApplyMigrationAsync(
+            string installDirectory,
+            string downloadedExecutablePath,
+            string expectedVersion,
+            CancellationToken cancellationToken)
         {
-            helperPath = Environment.ProcessPath ?? string.Empty;
-            updatesDirectory = string.Empty;
-            installDirectory = string.Empty;
+            var currentTargetPath = Path.Combine(installDirectory, CurrentExecutableName);
+            var targetPath = Path.Combine(installDirectory, TargetExecutableName);
+            var backupPath = Path.Combine(installDirectory, BackupExecutableName);
+            var previousTargetBackupPath = Path.Combine(installDirectory, PreviousTargetBackupName);
+            var stagedPath = Path.Combine(installDirectory, StagedExecutableName);
 
-            if (string.IsNullOrWhiteSpace(helperPath))
-                return false;
+            var currentExecutable = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(currentExecutable) || !File.Exists(currentExecutable) ||
+                !PathsEqual(currentExecutable, currentTargetPath))
+            {
+                Trace.WriteLine($"Migration requires running {CurrentExecutableName} directly (current: {currentExecutable}).");
+                return InstallUpdateStatus.ExtractFilesError;
+            }
 
-            helperPath = Path.GetFullPath(helperPath);
-            var helperDirectory = Path.GetDirectoryName(helperPath) ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(helperDirectory))
-                return false;
+            if (!File.Exists(downloadedExecutablePath))
+                return InstallUpdateStatus.ExtractFilesError;
 
-            var updatesInfo = Directory.GetParent(helperDirectory);
-            var installInfo = updatesInfo?.Parent;
-            if (updatesInfo == null || installInfo == null)
-                return false;
+            var expectedLength = new FileInfo(downloadedExecutablePath).Length;
+            if (expectedLength <= 0)
+                return InstallUpdateStatus.ExtractFilesError;
 
-            updatesDirectory = updatesInfo.FullName;
-            installDirectory = installInfo.FullName;
+            var expectedHash = ComputeHash(downloadedExecutablePath);
 
-            return !string.IsNullOrWhiteSpace(updatesDirectory) &&
-                !string.IsNullOrWhiteSpace(installDirectory) &&
-                PathsEqual(updatesDirectory, Path.Combine(installDirectory, "updates")) &&
-                Path.GetFileName(helperDirectory).StartsWith(UpdateHelperDirectoryPrefix, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(Path.GetFileName(helperPath), InstalledExecutableName, StringComparison.OrdinalIgnoreCase);
-        }
+            // Preload every assembly used during swap/launch/rollback before renaming the running single-file bundle.
+            PreloadSwapDependencies();
 
-        private static bool WaitForParentProcess(int processId, string installedExecutable)
-        {
             try
             {
-                using var parentProcess = Process.GetProcessById(processId);
-                var parentPath = parentProcess.MainModule?.FileName;
-                if (string.IsNullOrWhiteSpace(parentPath))
-                    return false;
-
-                if (!PathsEqual(parentPath, installedExecutable))
+                File.Copy(downloadedExecutablePath, stagedPath, true);
+                if (!FilesMatch(stagedPath, expectedLength, expectedHash))
                 {
-                    // The parent may exit before this helper starts waiting. If the OS has
-                    // already reused its PID, the replacement process is not the app to wait for.
-                    Trace.WriteLine($"The application process {processId} has exited; its PID now belongs to {parentPath}.");
-                    return true;
+                    TryDeleteFile(stagedPath);
+                    return InstallUpdateStatus.ExtractFilesError;
                 }
-
-                return parentProcess.WaitForExit(TimeSpan.FromMinutes(2));
-            }
-            catch (ArgumentException)
-            {
-                // The application may have exited before the helper was scheduled.
-                return true;
-            }
-            catch (InvalidOperationException)
-            {
-                // The parent process exited while its executable path was being read.
-                return true;
             }
             catch (Exception exception)
             {
-                Trace.WriteLine($"Failed while waiting for the application to exit: {exception}");
-                return false;
-            }
-        }
-
-        private static bool ReplaceInstalledExecutable(string sourcePath, string targetPath, string backupPath, byte[] sourceHash)
-        {
-            if (!File.Exists(sourcePath))
-                return false;
-
-            var sourceLength = new FileInfo(sourcePath).Length;
-            if (sourceLength <= 0)
-                return false;
-
-            var replacementPath = targetPath + ".new";
-
-            for (var attempt = 0; attempt < 30; attempt++)
-            {
-                try
-                {
-                    File.Copy(sourcePath, replacementPath, true);
-                    if (!FilesMatch(replacementPath, sourceLength, sourceHash))
-                        throw new IOException("The staged update executable does not match the downloaded file.");
-
-                    File.Replace(replacementPath, targetPath, backupPath);
-                    return FilesMatch(targetPath, sourceLength, sourceHash);
-                }
-                catch (IOException exception)
-                {
-                    Trace.WriteLine($"Update replacement attempt {attempt + 1} failed: {exception.Message}");
-                }
-                catch (UnauthorizedAccessException exception)
-                {
-                    Trace.WriteLine($"Update replacement attempt {attempt + 1} failed: {exception.Message}");
-                }
-
-                // A backup means replacement may have changed the target. Roll back before retrying or launching.
-                if (File.Exists(backupPath))
-                    break;
-                Thread.Sleep(1000);
+                Trace.WriteLine($"Failed to stage migration executable: {exception}");
+                TryDeleteFile(stagedPath);
+                return InstallUpdateStatus.CopyFilesError;
             }
 
-            TryDeleteFile(replacementPath);
-            return false;
-        }
-
-        private static bool RestoreInstalledExecutable(string backupPath, string targetPath)
-        {
-            for (var attempt = 0; attempt < 30; attempt++)
-            {
-                try
-                {
-                    File.Move(backupPath, targetPath, true);
-                    return true;
-                }
-                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-                {
-                    Trace.WriteLine($"Update rollback attempt {attempt + 1} failed: {exception.Message}");
-                    Thread.Sleep(1000);
-                }
-            }
-            return false;
-        }
-
-        private static bool StartInstalledApplication(string executablePath, string? expectedVersion = null)
-        {
-            Process? startedProcess = null;
-            var started = false;
+            var movedExistingTarget = false;
+            var movedStagedToTarget = false;
+            var movedCurrentToBackup = false;
             try
             {
-                var pipeName = CreateStartupPipeName();
-                using var startupPipe = expectedVersion == null ? null : CreateStartupPipe(pipeName);
+                if (File.Exists(backupPath))
+                    File.Delete(backupPath);
+                if (File.Exists(previousTargetBackupPath))
+                    File.Delete(previousTargetBackupPath);
+
+                if (File.Exists(targetPath))
+                {
+                    File.Move(targetPath, previousTargetBackupPath);
+                    movedExistingTarget = true;
+                }
+
+                // Brief retry handles transient Windows Defender real-time scan locks on the newly staged executable.
+                await MoveFileWithRetryAsync(stagedPath, targetPath, attempts: 10, delayMs: 200).ConfigureAwait(false);
+                movedStagedToTarget = true;
+
+                if (!FilesMatch(targetPath, expectedLength, expectedHash))
+                    throw new IOException("The migrated executable failed hash verification.");
+
+                // Rename running Shatagon.exe to Olisar.exe.old so Olisar.exe cleans it up after handoff.
+                File.Move(currentTargetPath, backupPath);
+                movedCurrentToBackup = true;
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Failed to swap migration executable: {exception}");
+                TryDeleteFile(stagedPath);
+                if (movedCurrentToBackup || movedStagedToTarget || movedExistingTarget)
+                {
+                    await RollbackMigrationAsync(
+                        currentTargetPath,
+                        targetPath,
+                        backupPath,
+                        previousTargetBackupPath,
+                        movedCurrentToBackup,
+                        movedStagedToTarget,
+                        movedExistingTarget).ConfigureAwait(false);
+                }
+                return InstallUpdateStatus.CopyFilesError;
+            }
+
+            try
+            {
+                var launched = await LaunchAndVerifyUpdatedProcessAsync(targetPath, installDirectory, expectedVersion, cancellationToken)
+                    .ConfigureAwait(false);
+                if (launched)
+                {
+                    if (movedExistingTarget)
+                        TryDeleteFile(previousTargetBackupPath);
+                    return InstallUpdateStatus.Success;
+                }
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Unexpected failure while launching migrated application: {exception}");
+            }
+
+            await RollbackMigrationAsync(
+                currentTargetPath,
+                targetPath,
+                backupPath,
+                previousTargetBackupPath,
+                movedCurrentToBackup: true,
+                movedStagedToTarget: true,
+                movedExistingTarget: movedExistingTarget).ConfigureAwait(false);
+            return InstallUpdateStatus.LaunchScriptError;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void PreloadSwapDependencies()
+        {
+            _ = typeof(NamedPipeServerStream).Assembly;
+            _ = typeof(Process).Assembly;
+            _ = typeof(Trace).Assembly;
+            _ = typeof(System.ComponentModel.Win32Exception).Assembly;
+            _ = typeof(SHA256).Assembly;
+            _ = typeof(CryptographicOperations).Assembly;
+            _ = typeof(Task).Assembly;
+            _ = typeof(FileUtils).Assembly;
+            _ = typeof(InstallUpdateStatus).Assembly;
+            _ = typeof(ReleaseVersion).Assembly;
+        }
+
+        private static async Task<bool> LaunchAndVerifyUpdatedProcessAsync(
+            string executablePath,
+            string installDirectory,
+            string expectedVersion,
+            CancellationToken cancellationToken)
+        {
+            Process? startedProcess = null;
+            var verified = false;
+            try
+            {
+                var pipeName = CreateHandoffPipeName();
+                using var startupPipe = CreateStartupPipe(pipeName);
                 var startInfo = new ProcessStartInfo
                 {
                     FileName = executablePath,
-                    WorkingDirectory = Path.GetDirectoryName(executablePath) ?? Environment.CurrentDirectory,
+                    WorkingDirectory = installDirectory,
                     UseShellExecute = false,
                     CreateNoWindow = true
                 };
-                startInfo.ArgumentList.Add(UpdateFinishedArgument);
+                startInfo.ArgumentList.Add(HandoffArgument);
                 startInfo.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
-                startInfo.ArgumentList.Add(expectedVersion == null ? "1" : "0");
-                if (expectedVersion != null)
-                    startInfo.ArgumentList.Add(pipeName);
+                startInfo.ArgumentList.Add(pipeName);
 
                 startedProcess = Process.Start(startInfo);
                 if (startedProcess == null)
                     return false;
-                if (expectedVersion == null)
-                    return started = true;
 
-                var version = WaitForStartupAsync(startupPipe!, startedProcess, CancellationToken.None).GetAwaiter().GetResult();
-                return started = version != null && ReleaseVersion.AreEqual(version, expectedVersion);
+                var reportedVersion = await WaitForStartupAsync(startupPipe, startedProcess, cancellationToken)
+                    .ConfigureAwait(false);
+                verified = reportedVersion != null && ReleaseVersion.AreEqual(reportedVersion, expectedVersion);
+                return verified;
             }
             catch (Exception exception)
             {
-                Trace.WriteLine($"Failed to start the installed application: {exception}");
+                Trace.WriteLine($"Failed to launch migrated application: {exception}");
                 return false;
             }
             finally
             {
-                if (!started && startedProcess != null)
+                if (!verified && startedProcess != null)
                     StopProcess(startedProcess);
                 startedProcess?.Dispose();
             }
         }
 
-        internal static void PrepareHelperFiles(string currentExecutable, string helperExecutable)
+        private static async Task MoveFileWithRetryAsync(string sourcePath, string destinationPath, int attempts, int delayMs)
         {
-            var helperDirectory = Path.GetDirectoryName(helperExecutable)!;
-            Directory.CreateDirectory(helperDirectory);
-            File.Copy(currentExecutable, helperExecutable, true);
-
-            // A normal build produces an apphost plus sidecars; only publish creates the single-file bundle.
-            if (!File.Exists(Path.ChangeExtension(currentExecutable, ".dll")))
-                return;
-
-            var sourceDirectory = Path.GetDirectoryName(currentExecutable)!;
-            foreach (var library in Directory.EnumerateFiles(sourceDirectory, "*.dll"))
-                File.Copy(library, Path.Combine(helperDirectory, Path.GetFileName(library)), true);
-            foreach (var suffix in new[] { ".deps.json", ".runtimeconfig.json", ".runtimeconfig.dev.json" })
+            for (var attempt = 0; attempt < attempts; attempt++)
             {
-                var sidecar = Path.ChangeExtension(currentExecutable, suffix);
-                if (File.Exists(sidecar))
-                    File.Copy(sidecar, Path.Combine(helperDirectory, Path.GetFileName(sidecar)), true);
+                try
+                {
+                    File.Move(sourcePath, destinationPath);
+                    return;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && attempt < attempts - 1)
+                {
+                    Trace.WriteLine($"Move attempt {attempt + 1} failed ({sourcePath} -> {destinationPath}): {exception.Message}");
+                    await Task.Delay(delayMs).ConfigureAwait(false);
+                }
             }
         }
 
-        internal static string CreateStartupPipeName() => StartupPipePrefix + Guid.NewGuid().ToString("N");
+        private static async Task RollbackMigrationAsync(
+            string currentTargetPath,
+            string targetPath,
+            string backupPath,
+            string previousTargetBackupPath,
+            bool movedCurrentToBackup,
+            bool movedStagedToTarget,
+            bool movedExistingTarget)
+        {
+            var failedPath = Path.Combine(Path.GetDirectoryName(targetPath)!, FailedExecutableName);
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    if (movedStagedToTarget && File.Exists(targetPath))
+                    {
+                        try
+                        {
+                            File.Delete(targetPath);
+                        }
+                        catch (Exception deleteException) when (deleteException is IOException or UnauthorizedAccessException)
+                        {
+                            // If Defender or another scanner holds a handle preventing deletion, rename the bad exe aside.
+                            TryDeleteFile(failedPath);
+                            File.Move(targetPath, failedPath, true);
+                        }
+                    }
 
-        private static bool IsStartupPipeName(string name) =>
-            name.StartsWith(StartupPipePrefix, StringComparison.Ordinal) &&
-            Guid.TryParseExact(name[StartupPipePrefix.Length..], "N", out _);
+                    if (movedExistingTarget && File.Exists(previousTargetBackupPath) && !File.Exists(targetPath))
+                        File.Move(previousTargetBackupPath, targetPath);
 
-        internal static NamedPipeServerStream CreateStartupPipe(string name) =>
+                    if (movedCurrentToBackup && File.Exists(backupPath) && !File.Exists(currentTargetPath))
+                        File.Move(backupPath, currentTargetPath);
+
+                    TryDeleteFile(failedPath);
+                    return;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    Trace.WriteLine($"Migration rollback attempt {attempt + 1} failed: {exception.Message}");
+                    await Task.Delay(250).ConfigureAwait(false);
+                }
+            }
+        }
+
+        private static bool WaitForHelperProcess(int processId, string installDirectory)
+        {
+            if (processId == Environment.ProcessId)
+                return false;
+
+            try
+            {
+                using var helperProcess = Process.GetProcessById(processId);
+                var helperPath = helperProcess.MainModule?.FileName;
+                var expectedUpdatesDirectory = Path.Combine(installDirectory, "updates");
+                var helperDirectory = string.IsNullOrWhiteSpace(helperPath)
+                    ? null
+                    : Path.GetDirectoryName(helperPath);
+                var helperDirectoryInfo = string.IsNullOrWhiteSpace(helperDirectory)
+                    ? null
+                    : Directory.GetParent(helperDirectory);
+                if (string.IsNullOrWhiteSpace(helperPath))
+                    return false;
+
+                if (helperDirectoryInfo == null ||
+                    !PathsEqual(helperDirectoryInfo.FullName, expectedUpdatesDirectory) ||
+                    !Path.GetFileName(helperDirectory ?? string.Empty)
+                        .StartsWith(LegacyHelperDirectoryPrefix, StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(Path.GetFileName(helperPath), CurrentExecutableName, StringComparison.OrdinalIgnoreCase))
+                {
+                    // A different executable owns this PID, so the update helper has exited.
+                    Trace.WriteLine($"The update helper process {processId} has exited; its PID now belongs to {helperPath}.");
+                    return true;
+                }
+
+                return helperProcess.WaitForExit(TimeSpan.FromMinutes(2));
+            }
+            catch (ArgumentException)
+            {
+                return true;
+            }
+            catch (InvalidOperationException)
+            {
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Trace.WriteLine($"Failed while waiting for the update helper to exit: {exception}");
+                return false;
+            }
+        }
+
+        private static void DeleteUpdatesDirectory(string updatesDirectory)
+        {
+            for (var attempt = 0; attempt < 12; attempt++)
+            {
+                try
+                {
+                    if (!Directory.Exists(updatesDirectory))
+                        return;
+
+                    Directory.Delete(updatesDirectory, true);
+                    return;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    Trace.WriteLine($"Update directory cleanup attempt {attempt + 1} failed: {exception.Message}");
+                }
+
+                Thread.Sleep(500);
+            }
+        }
+
+        private static string CreateHandoffPipeName() => HandoffPipePrefix + Guid.NewGuid().ToString("N");
+
+        private static bool IsLegacyStartupPipeName(string name) =>
+            name.StartsWith(LegacyStartupPipePrefix, StringComparison.Ordinal) &&
+            Guid.TryParseExact(name[LegacyStartupPipePrefix.Length..], "N", out _);
+
+        private static NamedPipeServerStream CreateStartupPipe(string name) =>
             new(name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
-        internal static async Task<string?> WaitForStartupAsync(NamedPipeServerStream pipe, Process process, CancellationToken cancellationToken)
+        private static async Task<string?> WaitForStartupAsync(NamedPipeServerStream pipe, Process process, CancellationToken cancellationToken)
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
             try
             {
                 var exited = process.WaitForExitAsync(timeout.Token);
@@ -353,7 +439,7 @@ namespace SCTool_Redesigned.Update
             }
         }
 
-        internal static void StopProcess(Process process)
+        private static void StopProcess(Process process)
         {
             try
             {
@@ -367,91 +453,6 @@ namespace SCTool_Redesigned.Update
             {
                 Trace.WriteLine($"Failed to stop the unsuccessful update process: {exception}");
             }
-        }
-
-        private static bool WaitForHelperProcess(int processId, string installDirectory)
-        {
-            if (processId == Environment.ProcessId)
-                return false;
-
-            try
-            {
-                using var helperProcess = Process.GetProcessById(processId);
-                var helperPath = helperProcess.MainModule?.FileName;
-                var expectedUpdatesDirectory = Path.Combine(installDirectory, "updates");
-                var helperDirectory = string.IsNullOrWhiteSpace(helperPath)
-                    ? null
-                    : Path.GetDirectoryName(helperPath);
-                var helperDirectoryInfo = string.IsNullOrWhiteSpace(helperDirectory)
-                    ? null
-                    : Directory.GetParent(helperDirectory);
-                if (string.IsNullOrWhiteSpace(helperPath))
-                {
-                    return false;
-                }
-
-                if (helperDirectoryInfo == null ||
-                    !PathsEqual(helperDirectoryInfo.FullName, expectedUpdatesDirectory) ||
-                    !Path.GetFileName(helperDirectory ?? string.Empty)
-                        .StartsWith(UpdateHelperDirectoryPrefix, StringComparison.OrdinalIgnoreCase) ||
-                    !string.Equals(Path.GetFileName(helperPath), InstalledExecutableName, StringComparison.OrdinalIgnoreCase))
-                {
-                    // A different executable owns this PID, so the update helper has exited.
-                    Trace.WriteLine($"The update helper process {processId} has exited; its PID now belongs to {helperPath}.");
-                    return true;
-                }
-
-                return helperProcess.WaitForExit(TimeSpan.FromMinutes(2));
-            }
-            catch (ArgumentException)
-            {
-                // The helper may have exited before the updated application started.
-                return true;
-            }
-            catch (InvalidOperationException)
-            {
-                return true;
-            }
-            catch (Exception exception)
-            {
-                Trace.WriteLine($"Failed while waiting for the update helper to exit: {exception}");
-                return false;
-            }
-        }
-
-        private static void DeleteUpdatesDirectory(string updatesDirectory)
-        {
-            for (var attempt = 0; attempt < 12; attempt++)
-            {
-                try
-                {
-                    if (!Directory.Exists(updatesDirectory))
-                        return;
-
-                    Directory.Delete(updatesDirectory, true);
-                    return;
-                }
-                catch (IOException exception)
-                {
-                    Trace.WriteLine($"Update directory cleanup attempt {attempt + 1} failed: {exception.Message}");
-                }
-                catch (UnauthorizedAccessException exception)
-                {
-                    Trace.WriteLine($"Update directory cleanup attempt {attempt + 1} failed: {exception.Message}");
-                }
-
-                Thread.Sleep(500);
-            }
-        }
-
-        private static void RemoveLegacyUpdateBatch()
-        {
-            var executablePath = Environment.ProcessPath;
-            var installDirectory = string.IsNullOrWhiteSpace(executablePath)
-                ? null
-                : Path.GetDirectoryName(executablePath);
-            if (!string.IsNullOrWhiteSpace(installDirectory))
-                TryDeleteFile(Path.Combine(installDirectory, "update.bat"));
         }
 
         internal static bool TryParseHash(string value, out byte[] hash)
@@ -477,26 +478,24 @@ namespace SCTool_Redesigned.Update
             return CryptographicOperations.FixedTimeEquals(ComputeHash(path), expectedHash);
         }
 
-        private static bool PathsEqual(string left, string right)
+        internal static bool PathsEqual(string left, string right)
         {
             var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
             return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), comparison);
         }
 
-        private static void TryDeleteFile(string path)
+        private static bool TryDeleteFile(string path)
         {
             try
             {
                 if (File.Exists(path))
                     File.Delete(path);
+                return true;
             }
-            catch (IOException exception)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                Trace.WriteLine($"Failed to remove legacy update file {path}: {exception.Message}");
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                Trace.WriteLine($"Failed to remove legacy update file {path}: {exception.Message}");
+                Trace.WriteLine($"Failed to remove update file {path}: {exception.Message}");
+                return false;
             }
         }
     }

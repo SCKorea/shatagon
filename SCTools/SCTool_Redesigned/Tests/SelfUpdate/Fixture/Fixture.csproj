@@ -4,14 +4,18 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>Shatagon</AssemblyName>
-    <Product>Shatagon Patcher</Product>
-    <FixtureVersion Condition="'$(FixtureVersion)' == ''">1.4.1.2</FixtureVersion>
+    <FixtureRole Condition="'$(FixtureRole)' == ''">Bridge</FixtureRole>
+    <AssemblyName Condition="'$(FixtureRole)' == 'Target'">Olisar</AssemblyName>
+    <AssemblyName Condition="'$(FixtureRole)' != 'Target'">Shatagon</AssemblyName>
+    <Product Condition="'$(FixtureRole)' == 'Target'">Patcher Olisar</Product>
+    <Product Condition="'$(FixtureRole)' != 'Target'">Shatagon Patcher</Product>
+    <FixtureVersion Condition="'$(FixtureVersion)' == ''">1.4.3.0</FixtureVersion>
     <FixtureAssemblyVersion Condition="'$(FixtureAssemblyVersion)' == ''">$(FixtureVersion)</FixtureAssemblyVersion>
     <AssemblyVersion>$(FixtureAssemblyVersion)</AssemblyVersion>
     <FileVersion>$(FixtureVersion)</FileVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DefineConstants Condition="'$(FixtureRole)' == 'Target'">$(DefineConstants);TARGET_FIXTURE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../Update/CustomApplicationUpdater.cs" Link="CustomApplicationUpdater.cs" />

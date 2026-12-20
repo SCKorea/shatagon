@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using NLog;
 using NSW.StarCitizen.Tools.Lib.Helpers;
@@ -13,32 +12,12 @@ namespace SCTool_Redesigned.Update
         private readonly IPackageVerifier _packageVerifier;
         private readonly string _executableDir;
         private readonly string _updatesStoragePath;
-        private readonly string _schedInstallFilePath;
-        private readonly string _schedInstallJsonPath;
-        private readonly string _updateHelperPath;
+        private readonly string _downloadedExecutablePath;
         private readonly string _currentVersion;
 
         public interface IPackageVerifier
         {
             bool VerifyPackage(string path, string? expectedVersion = null);
-        }
-
-        public event EventHandler MonitorStarted
-        {
-            add { _updateRepository.MonitorStarted += value; }
-            remove { _updateRepository.MonitorStarted -= value; }
-        }
-
-        public event EventHandler MonitorStopped
-        {
-            add { _updateRepository.MonitorStopped += value; }
-            remove { _updateRepository.MonitorStopped -= value; }
-        }
-
-        public event EventHandler<string> MonitorNewVersion
-        {
-            add { _updateRepository.MonitorNewVersion += value; }
-            remove { _updateRepository.MonitorNewVersion -= value; }
         }
 
         public bool AllowPreReleases
@@ -56,17 +35,11 @@ namespace SCTool_Redesigned.Update
             _executableDir = executableDir;
             _packageVerifier = packageVerifier;
             _updatesStoragePath = Path.Combine(_executableDir, "updates");
-            _schedInstallFilePath = Path.Combine(_updatesStoragePath, "Shatagon.exe");
-            _schedInstallJsonPath = Path.Combine(_updatesStoragePath, "latest.json");
-            _updateHelperPath = Path.Combine(_updatesStoragePath, $"helper-{Environment.ProcessId}-{Guid.NewGuid():N}", "Shatagon.exe");
+            _downloadedExecutablePath = Path.Combine(_updatesStoragePath, CustomPackageVerifier.ExecutableName);
             _currentVersion = _updateRepository.CurrentVersion;
         }
 
         public void Dispose() => _updateRepository.Dispose();
-
-        public void MonitorStart(int refreshTime) => _updateRepository.MonitorStart(refreshTime);
-
-        public void MonitorStop() => _updateRepository.MonitorStop();
 
         public async Task<UpdateInfo?> CheckForUpdateVersionAsync(CancellationToken cancellationToken)
         {
@@ -79,7 +52,7 @@ namespace SCTool_Redesigned.Update
                 return null;
             }
 
-            var releases = await _updateRepository.GetAllAsync(cancellationToken);
+            var releases = await _updateRepository.GetAllAsync(cancellationToken).ConfigureAwait(false);
             UpdateInfo? newestUpdateInfo = null;
             var newestVersion = currentVersion;
 
@@ -104,173 +77,66 @@ namespace SCTool_Redesigned.Update
             return newestUpdateInfo;
         }
 
-        public async Task<string> DownloadVersionAsync(UpdateInfo version, CancellationToken cancellationToken, IDownloadProgress downloadProgress)
+        public async Task<string> DownloadVersionAsync(UpdateInfo version, CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
             if (!ReleaseVersion.IsNewer(version.GetVersion(), _currentVersion))
                 throw new InvalidOperationException($"Refusing to download non-newer version {version.GetVersion()} over {_currentVersion}.");
 
-            if (!Directory.Exists(_updatesStoragePath))
-            {
-                Directory.CreateDirectory(_updatesStoragePath);
-            }
+            Directory.CreateDirectory(_updatesStoragePath);
 
-            var downloadedFilePath = await _updateRepository.DownloadAsync(version, _updatesStoragePath, cancellationToken, downloadProgress);
+            var downloadedFilePath = await _updateRepository.DownloadAsync(version, _updatesStoragePath, cancellationToken, downloadProgress!)
+                .ConfigureAwait(false);
             if (!File.Exists(downloadedFilePath))
                 throw new FileNotFoundException("The downloaded update executable was not found.", downloadedFilePath);
 
             var updatesDirectory = Path.GetFullPath(_updatesStoragePath);
             var downloadedFullPath = Path.GetFullPath(downloadedFilePath);
             var downloadedDirectory = Path.GetDirectoryName(downloadedFullPath);
-            var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            if (downloadedDirectory == null || !string.Equals(downloadedDirectory, updatesDirectory, pathComparison))
+            if (downloadedDirectory == null || !UpdateProcessHelper.PathsEqual(downloadedDirectory, updatesDirectory))
                 throw new InvalidDataException("The downloaded update is outside the updates directory.");
 
             if (!string.Equals(Path.GetExtension(downloadedFullPath), ".exe", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The downloaded update is not an executable file.");
 
-            if (!PathsEqual(downloadedFullPath, _schedInstallFilePath))
-                throw new InvalidDataException("The downloaded asset is not Shatagon.exe.");
+            if (!UpdateProcessHelper.PathsEqual(downloadedFullPath, _downloadedExecutablePath))
+                throw new InvalidDataException("The downloaded asset is not Olisar.exe.");
 
             if (!_packageVerifier.VerifyPackage(_updatesStoragePath, version.GetVersion()))
-                throw new InvalidDataException("The downloaded update does not contain a valid Shatagon.exe executable.");
+                throw new InvalidDataException("The downloaded update does not contain a valid Olisar.exe executable.");
 
-            return _schedInstallFilePath;
+            return _downloadedExecutablePath;
         }
 
-        public InstallUpdateStatus InstallScheduledUpdate() =>
-            InstallScheduledUpdateAsync(CancellationToken.None).GetAwaiter().GetResult();
-
-        public async Task<InstallUpdateStatus> InstallScheduledUpdateAsync(CancellationToken cancellationToken)
+        public async Task<InstallUpdateStatus> ApplyUpdateAsync(UpdateInfo version, string downloadedExecutablePath, CancellationToken cancellationToken)
         {
-            _logger.Info("Install scheduled update");
-            var scheduledUpdate = GetScheduledUpdateInfo();
-            if (scheduledUpdate == null || !ReleaseVersion.IsNewer(scheduledUpdate.GetVersion(), _currentVersion) ||
-                !_packageVerifier.VerifyPackage(_updatesStoragePath, scheduledUpdate.GetVersion()))
+            _logger.Info($"Applying bridge migration to Olisar version: {version.GetVersion()}");
+
+            if (!ReleaseVersion.IsNewer(version.GetVersion(), _currentVersion) ||
+                !File.Exists(downloadedExecutablePath) ||
+                !UpdateProcessHelper.PathsEqual(downloadedExecutablePath, _downloadedExecutablePath))
             {
-                _logger.Error($"Scheduled update executable is missing or invalid: {_schedInstallFilePath}");
-                CancelScheduleInstallUpdate();
+                _logger.Error($"Update package is missing or invalid: {downloadedExecutablePath}");
+                CleanupUpdatesDirectory();
                 return InstallUpdateStatus.ExtractFilesError;
             }
 
-            try
+            var status = await UpdateProcessHelper.ApplyMigrationAsync(
+                _executableDir, downloadedExecutablePath, version.GetVersion(), cancellationToken).ConfigureAwait(false);
+
+            if (status != InstallUpdateStatus.Success)
             {
-                var currentExecutable = Environment.ProcessPath;
-                if (string.IsNullOrWhiteSpace(currentExecutable) || !File.Exists(currentExecutable))
-                    throw new FileNotFoundException("The running application executable could not be found.", currentExecutable);
-                if (!PathsEqual(currentExecutable, Path.Combine(_executableDir, CustomPackageVerifier.ExecutableName)))
-                    throw new InvalidOperationException("Self-update requires running the installed Shatagon.exe.");
-
-                if (!Directory.Exists(_updatesStoragePath))
-                    Directory.CreateDirectory(_updatesStoragePath);
-
-                var helperDirectory = Path.GetDirectoryName(_updateHelperPath);
-                if (string.IsNullOrWhiteSpace(helperDirectory))
-                    throw new InvalidOperationException("The update helper directory could not be determined.");
-                Directory.CreateDirectory(helperDirectory);
-
-                UpdateProcessHelper.PrepareHelperFiles(currentExecutable, _updateHelperPath);
-                var pipeName = UpdateProcessHelper.CreateStartupPipeName();
-                using var startupPipe = UpdateProcessHelper.CreateStartupPipe(pipeName);
-
-                using var updateProcess = new Process
-                {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = _updateHelperPath,
-                        WorkingDirectory = _executableDir,
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    }
-                };
-                updateProcess.StartInfo.ArgumentList.Add(UpdateProcessHelper.UpdateHelperArgument);
-                updateProcess.StartInfo.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                updateProcess.StartInfo.ArgumentList.Add(scheduledUpdate.GetVersion());
-                updateProcess.StartInfo.ArgumentList.Add(Convert.ToHexString(UpdateProcessHelper.ComputeHash(_schedInstallFilePath)));
-                updateProcess.StartInfo.ArgumentList.Add(pipeName);
-
-                var helperReady = false;
-                try
-                {
-                    helperReady = updateProcess.Start() &&
-                        await UpdateProcessHelper.WaitForStartupAsync(startupPipe, updateProcess, cancellationToken).ConfigureAwait(false) == "ready";
-                    if (helperReady)
-                        return InstallUpdateStatus.Success;
-                }
-                finally
-                {
-                    if (!helperReady)
-                        UpdateProcessHelper.StopProcess(updateProcess);
-                }
-
-                _logger.Info($"Failed to launch update helper: {_updateHelperPath}");
-                return InstallUpdateStatus.LaunchScriptError;
+                _logger.Error($"Bridge migration failed with status {status}; cleaning up update staging.");
+                CleanupUpdatesDirectory();
             }
-            catch (Exception e)
-            {
-                _logger.Error(e, $"Failed to launch update helper: {_updateHelperPath}");
-                return InstallUpdateStatus.LaunchScriptError;
-            }
+
+            return status;
         }
 
-        public UpdateInfo? GetScheduledUpdateInfo() => File.Exists(_schedInstallFilePath) ? JsonHelper.ReadFile<GitHubUpdateInfo>(_schedInstallJsonPath) : null;
-
-        public bool IsAlreadyInstalledVersion(UpdateInfo updateInfo) =>
-            ReleaseVersion.AreEqual(updateInfo.GetVersion(), _currentVersion);
-
-        public void ApplyScheduledUpdateProps(UpdateInfo updateInfo) => _updateRepository.SetCurrentVersion(updateInfo.GetVersion());
-
-        public bool ScheduleInstallUpdate(UpdateInfo updateInfo, string filePath)
+        private void CleanupUpdatesDirectory()
         {
-            _logger.Info($"Schedule install update with version: {updateInfo.GetVersion()}");
-            if (!ReleaseVersion.IsNewer(updateInfo.GetVersion(), _currentVersion))
-            {
-                _logger.Warn($"Refusing to schedule non-newer version {updateInfo.GetVersion()} over {_currentVersion}.");
-                return false;
-            }
-
-            if (File.Exists(filePath) && PathsEqual(filePath, _schedInstallFilePath) &&
-                _packageVerifier.VerifyPackage(_updatesStoragePath, updateInfo.GetVersion()))
-            {
-                _updateRepository.SetCurrentVersion(_currentVersion);
-                try
-                {
-                    if (!Directory.Exists(_updatesStoragePath))
-                    {
-                        Directory.CreateDirectory(_updatesStoragePath);
-                    }
-                    if (JsonHelper.WriteFile(_schedInstallJsonPath, updateInfo))
-                    {
-                        _updateRepository.SetCurrentVersion(updateInfo.GetVersion());
-                        return true;
-                    }
-                    _logger.Error($"Failed write schedule json: {_schedInstallJsonPath}");
-                    return false;
-                }
-                catch (Exception e)
-                {
-                    _logger.Error(e, $"Exception during schedule install update at: {filePath}");
-                    CancelScheduleInstallUpdate();
-                    return false;
-                }
-            }
-            _logger.Error($"No schedule update package: {filePath}");
-            return false;
+            var updatesDir = new DirectoryInfo(_updatesStoragePath);
+            if (updatesDir.Exists)
+                FileUtils.DeleteDirectoryNoThrow(updatesDir, true);
         }
-
-        private static bool PathsEqual(string left, string right)
-        {
-            var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), pathComparison);
-        }
-
-        public bool CancelScheduleInstallUpdate()
-        {
-            _updateRepository.SetCurrentVersion(_currentVersion);
-            if (File.Exists(_schedInstallJsonPath))
-                FileUtils.DeleteFileNoThrow(_schedInstallJsonPath);
-            return File.Exists(_schedInstallFilePath) &&
-                FileUtils.DeleteFileNoThrow(_schedInstallFilePath);
-        }
-
     }
 }

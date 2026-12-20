@@ -50,7 +50,7 @@ namespace SCTool_Redesigned.Update
             CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
             if (updateInfo is not ApplicationUpdateInfo applicationUpdate)
-                throw new InvalidDataException("The update does not identify a Shatagon.exe release asset.");
+                throw new InvalidDataException("The update does not identify an Olisar.exe release asset.");
 
             Directory.CreateDirectory(downloadPath);
             var executablePath = Path.Combine(downloadPath, CustomPackageVerifier.ExecutableName);
