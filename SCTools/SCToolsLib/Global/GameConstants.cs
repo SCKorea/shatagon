@@ -8,8 +8,6 @@ namespace NSW.StarCitizen.Tools.Lib.Global
         public const string DataFolderName = "data";
         public const string GameFolderName = "StarCitizen";
         public const string GameExeName = "StarCitizen.exe";
-        public const string PatcherOriginalName = "patcher.bin";
-        public const string PatcherLibraryName = "dbghelp.dll";
         public const string SystemConfigName = "system.cfg";
         public const string UserConfigName = "user.cfg";
         public const string SystemLanguagesKey = "sys_languages";
@@ -20,10 +18,6 @@ namespace NSW.StarCitizen.Tools.Lib.Global
         public static string GetGameModePath(string gamePath, string mode) => Path.Combine(gamePath, mode);
 
         public static string GetGameExePath(string gameModePath) => Path.Combine(gameModePath, BinFolderName, GameExeName);
-
-        public static string GetEnabledPatcherPath(string gameModePath) => Path.Combine(gameModePath, BinFolderName, PatcherLibraryName);
-
-        public static string GetDisabledPatcherPath(string gameModePath) => Path.Combine(gameModePath, BinFolderName, PatcherOriginalName);
 
         public static string GetDataFolderPath(string gameModePath) => Path.Combine(gameModePath, DataFolderName);
 
