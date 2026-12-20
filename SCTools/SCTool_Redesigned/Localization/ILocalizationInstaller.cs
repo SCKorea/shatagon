@@ -1,5 +1,4 @@
-
-namespace NSW.StarCitizen.Tools.Lib.Localization
+namespace SCTool_Redesigned.Localization
 {
     public enum InstallStatus
     {
@@ -7,7 +6,7 @@ namespace NSW.StarCitizen.Tools.Lib.Localization
         PackageError,
         VerifyError,
         FileError,
-        UnknownError,
+        UnknownError
     }
 
     public enum UninstallStatus
@@ -15,6 +14,13 @@ namespace NSW.StarCitizen.Tools.Lib.Localization
         Success,
         Partial,
         Failed
+    }
+
+    public enum LocalizationInstallationType
+    {
+        None,
+        Enabled,
+        Disabled
     }
 
     public interface ILocalizationInstaller

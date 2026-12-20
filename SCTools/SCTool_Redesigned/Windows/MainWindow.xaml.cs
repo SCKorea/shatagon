@@ -13,8 +13,8 @@ using System.Windows.Threading;
 using NLog;
 using NLog.Config;
 using NLog.LayoutRenderers;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Global;
+using SCTool_Redesigned.Update;
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Utils;
 

@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Update;
 
 namespace SCTool_Redesigned.Settings
 {

@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace NSW.StarCitizen.Tools.Lib.Helpers
+namespace SCTool_Redesigned.Utils
 {
     public static class StreamExtensions
     {

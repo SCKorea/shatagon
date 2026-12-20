@@ -62,9 +62,6 @@
     <PackageReference Include="SoftCircuits.IniFileParser" Version="2.5.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SCToolsLib\SCToolsLib.csproj" />
-  </ItemGroup>
 
   <ItemGroup>
     <None Update="Properties\Settings.settings">

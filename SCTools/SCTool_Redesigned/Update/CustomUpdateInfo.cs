@@ -1,6 +1,5 @@
 using System.Linq;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Update;
 using SCTool_Redesigned.Localization;
 
 namespace SCTool_Redesigned.Update
@@ -67,11 +66,6 @@ namespace SCTool_Redesigned.Update
                     PreRelease = release.PreRelease == true || release.Draft == true,
                     Released = release.Published ?? release.Created
                 };
-            }
-
-            public GitHubUpdateInfo.Factory GetBaseGitHubUpdateInfo()
-            {
-                return _namedVersion ? GitHubUpdateInfo.Factory.NewWithVersionByName() : GitHubUpdateInfo.Factory.NewWithVersionByTagName();
             }
         }
     }

@@ -2,43 +2,32 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace NSW.StarCitizen.Tools.Lib.Global
+namespace SCTool_Redesigned.Global
 {
-    public class GameFolders
+    public static class GameFolders
     {
         public static List<GameInfo> GetGameModes(string gameFolder)
         {
             List<GameInfo> gameModes = [];
 
-            if (string.IsNullOrEmpty(gameFolder))
-            {
-                return gameModes;
-            }
-
-            if (!Directory.Exists(gameFolder))
+            if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
             {
                 return gameModes;
             }
 
             DirectoryInfo folder = new DirectoryInfo(gameFolder);
-
             if (!folder.Exists)
             {
                 return gameModes;
             }
 
-            var gameFolders = folder.GetDirectories();
-
-            foreach (var childFolder in gameFolders)
+            foreach (var childFolder in folder.GetDirectories())
             {
                 GameInfo? gameInfo = GameInfo.Create(childFolder.Name, gameFolder);
-
-                if (gameInfo == null)
+                if (gameInfo != null)
                 {
-                    continue;
+                    gameModes.Add(gameInfo);
                 }
-
-                gameModes.Add(gameInfo);
             }
 
             return gameModes;
@@ -47,18 +36,12 @@ namespace NSW.StarCitizen.Tools.Lib.Global
         public static string? SearchGameFolder(string searchPath)
         {
             var directory = new DirectoryInfo(searchPath);
-
             if (!directory.Exists)
             {
                 return null;
             }
 
-            if (IsGameModeFolderName(directory))
-            {
-                return directory.Parent?.FullName;
-            }
-
-            if (IsContainGameModes(searchPath))
+            if (GetGameModes(searchPath).Count > 0)
             {
                 return searchPath;
             }
@@ -69,27 +52,7 @@ namespace NSW.StarCitizen.Tools.Lib.Global
             }
 
             var searchFolder = Path.Combine(searchPath, GameConstants.GameFolderName);
-
             return Directory.Exists(searchFolder) ? searchFolder : searchPath;
-        }
-
-        private static bool IsContainGameModes(string gameFolder) => GetGameModes(gameFolder).Count > 0;
-
-        private static bool IsGameModeFolderName(DirectoryInfo folder)
-        {
-            if (folder.Parent == null)
-            {
-                return false;
-            }
-
-            GameInfo? gameInfo = GameInfo.Create(folder.Name, folder.Parent.FullName);
-
-            if (gameInfo == null)
-            {
-                return false;
-            }
-
-            return false;
         }
     }
 }

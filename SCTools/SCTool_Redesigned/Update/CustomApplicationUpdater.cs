@@ -1,8 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using NLog;
-using NSW.StarCitizen.Tools.Lib.Helpers;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Utils;
 
 namespace SCTool_Redesigned.Update
 {
@@ -21,24 +20,6 @@ namespace SCTool_Redesigned.Update
         public interface IPackageVerifier
         {
             bool VerifyPackage(string path, string? expectedVersion = null);
-        }
-
-        public event EventHandler MonitorStarted
-        {
-            add { _updateRepository.MonitorStarted += value; }
-            remove { _updateRepository.MonitorStarted -= value; }
-        }
-
-        public event EventHandler MonitorStopped
-        {
-            add { _updateRepository.MonitorStopped += value; }
-            remove { _updateRepository.MonitorStopped -= value; }
-        }
-
-        public event EventHandler<string> MonitorNewVersion
-        {
-            add { _updateRepository.MonitorNewVersion += value; }
-            remove { _updateRepository.MonitorNewVersion -= value; }
         }
 
         public bool AllowPreReleases
@@ -63,10 +44,6 @@ namespace SCTool_Redesigned.Update
         }
 
         public void Dispose() => _updateRepository.Dispose();
-
-        public void MonitorStart(int refreshTime) => _updateRepository.MonitorStart(refreshTime);
-
-        public void MonitorStop() => _updateRepository.MonitorStop();
 
         public async Task<UpdateInfo?> CheckForUpdateVersionAsync(CancellationToken cancellationToken)
         {
@@ -212,7 +189,7 @@ namespace SCTool_Redesigned.Update
             }
         }
 
-        public UpdateInfo? GetScheduledUpdateInfo() => File.Exists(_schedInstallFilePath) ? JsonHelper.ReadFile<GitHubUpdateInfo>(_schedInstallJsonPath) : null;
+        public UpdateInfo? GetScheduledUpdateInfo() => File.Exists(_schedInstallFilePath) ? JsonHelper.ReadFile<UpdateInfo>(_schedInstallJsonPath) : null;
 
         public bool IsAlreadyInstalledVersion(UpdateInfo updateInfo) =>
             ReleaseVersion.AreEqual(updateInfo.GetVersion(), _currentVersion);
@@ -271,6 +248,5 @@ namespace SCTool_Redesigned.Update
             return File.Exists(_schedInstallFilePath) &&
                 FileUtils.DeleteFileNoThrow(_schedInstallFilePath);
         }
-
     }
 }

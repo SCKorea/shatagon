@@ -7,8 +7,8 @@ using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Windows;
 using NLog;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Helpers;
+using SCTool_Redesigned.Global;
+
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Utils;
 

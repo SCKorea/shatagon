@@ -1,6 +1,6 @@
 # Patch release listing checks
 
-This console runner links the real custom release repository, update factory, settings and SCToolsLib. Offline checks use synthetic settings and fake GitHub responses to cover saved true/false preferences, Nightly defaults, draft metadata without publication/source URLs, retained assets, authenticated listing, filtering and true/false refreshes.
+This console runner links the real custom release repository, update factory, settings and helper types. Offline checks use synthetic settings and fake GitHub responses to cover saved true/false preferences, Nightly defaults, draft metadata without publication/source URLs, retained assets, authenticated listing, filtering and true/false refreshes.
 
 From `SCTool_Redesigned`:
 

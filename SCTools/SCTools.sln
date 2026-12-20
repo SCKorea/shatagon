@@ -4,11 +4,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.8.34330.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SCTool_Redesigned", "SCTool_Redesigned\SCTool_Redesigned.csproj", "{E4632E5B-CB20-45D3-98BB-ADD420B865A1}"
-	ProjectSection(ProjectDependencies) = postProject
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7} = {3E542CB5-223D-43F2-9B3D-CEA390469CF7}
-	EndProjectSection
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SCToolsLib", "SCToolsLib\SCToolsLib.csproj", "{3E542CB5-223D-43F2-9B3D-CEA390469CF7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -26,14 +21,6 @@ Global
 		{E4632E5B-CB20-45D3-98BB-ADD420B865A1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E4632E5B-CB20-45D3-98BB-ADD420B865A1}.Release|x64.ActiveCfg = Release|x64
 		{E4632E5B-CB20-45D3-98BB-ADD420B865A1}.Release|x64.Build.0 = Release|x64
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Debug|x64.Build.0 = Debug|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Release|x64.ActiveCfg = Release|Any CPU
-		{3E542CB5-223D-43F2-9B3D-CEA390469CF7}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

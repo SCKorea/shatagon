@@ -11,11 +11,72 @@ namespace SCTool_Redesigned.Utils
         private const string DefaultLanguage = "english";
         private const string LanguageKey = "g_language";
         private const string AudioLanguageKey = "g_languageAudio";
+        private const string SystemLanguagesKey = "sys_languages";
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         public static bool Enable(string path, string language) => SetLanguage(path, language);
 
         public static bool Disable(string path) => SetLanguage(path, DefaultLanguage);
+
+        public static bool RemoveLanguage(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
+            if (!File.Exists(path))
+                return true;
+
+            string? temporaryPath = null;
+            try
+            {
+                var fullPath = Path.GetFullPath(path);
+                var lines = File.ReadAllLines(fullPath);
+                var updatedLines = new List<string>(lines.Length);
+                var changed = false;
+
+                foreach (var line in lines)
+                {
+                    if (string.Equals(line.Trim(), "[Localization]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        changed = true;
+                        continue;
+                    }
+
+                    if (TryParseSetting(line, out var key, out _) &&
+                        (string.Equals(key, LanguageKey, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(key, SystemLanguagesKey, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        changed = true;
+                        continue;
+                    }
+
+                    updatedLines.Add(line);
+                }
+
+                if (!changed)
+                    return true;
+
+                var directory = Path.GetDirectoryName(fullPath);
+                if (string.IsNullOrWhiteSpace(directory))
+                    throw new InvalidOperationException("The user.cfg directory could not be determined.");
+
+                temporaryPath = Path.Combine(directory, $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
+                File.WriteAllLines(temporaryPath, updatedLines, new UTF8Encoding(false));
+                File.Move(temporaryPath, fullPath, true);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Logger.Error(exception, $"Failed to remove Star Citizen language settings from user.cfg: {path}");
+                return false;
+            }
+            finally
+            {
+                if (temporaryPath != null && File.Exists(temporaryPath))
+                {
+                    FileUtils.DeleteFileNoThrow(temporaryPath);
+                }
+            }
+        }
 
         public static bool IsEnabled(string path)
         {

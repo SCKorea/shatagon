@@ -8,10 +8,20 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NLog" Version="5.3.2" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="../../Localization/CustomGitHubRepository.cs" Link="CustomGitHubRepository.cs" />
     <Compile Include="../../Update/CustomUpdateInfo.cs" Link="CustomUpdateInfo.cs" />
+    <Compile Include="../../Update/GitHubDownloadType.cs" Link="GitHubDownloadType.cs" />
+    <Compile Include="../../Update/IDownloadProgress.cs" Link="IDownloadProgress.cs" />
+    <Compile Include="../../Update/UpdateInfo.cs" Link="UpdateInfo.cs" />
+    <Compile Include="../../Update/UpdateRepositoryType.cs" Link="UpdateRepositoryType.cs" />
     <Compile Include="../../Settings/AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../../Settings/LocalizationSettings.cs" Link="LocalizationSettings.cs" />
-    <ProjectReference Include="../../../SCToolsLib/SCToolsLib.csproj" />
+    <Compile Include="../../Utils/FileUtils.cs" Link="FileUtils.cs" />
+    <Compile Include="../../Utils/JsonHelper.cs" Link="JsonHelper.cs" />
+    <Compile Include="../../Utils/StreamExtensions.cs" Link="StreamExtensions.cs" />
   </ItemGroup>
 </Project>

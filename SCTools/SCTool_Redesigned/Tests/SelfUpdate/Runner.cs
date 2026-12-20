@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Update;
+
 using SCTool_Redesigned.Update;
 
 internal static class Runner

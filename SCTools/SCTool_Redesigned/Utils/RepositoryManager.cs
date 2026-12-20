@@ -10,9 +10,9 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Localization;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Global;
+
+
 using SCTool_Redesigned.Localization;
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Update;
@@ -74,9 +74,19 @@ namespace SCTool_Redesigned.Utils
 
         static RepositoryManager()
         {
+            CustomLocalizationInstaller.DefaultOptionsProvider = ResolveInstallOptions;
             _languageRepo = App.Settings.GetGameLanguages();
             _localizationSource = null;
             TargetInstallation = null;
+        }
+
+        private static LocalizationInstallOptions ResolveInstallOptions()
+        {
+            var language = App.Settings.GetOfficialLanauages()[App.Settings.GameLanguage];
+            var variantEnabled = GetLocalizationSource().HasVariant;
+            var requireSingleEntryAsset = variantEnabled && TargetInfo is CustomUpdateInfo info &&
+                !((info.Assets?.Length ?? 0) == 0 && LegacyReleaseTags.All.Contains(info.TagName));
+            return new LocalizationInstallOptions(language, variantEnabled, requireSingleEntryAsset);
         }
 
         public static void SetTargetInstallation(string gameMode, string version, UpdateInfo updateInfo)
@@ -149,7 +159,7 @@ namespace SCTool_Redesigned.Utils
 
                 targetRepository = new CustomGitHubLocalizationRepository(
                     HttpNetClient.Client,
-                    GameMode.LIVE, //Dummy flag. it doesn't affect actual operation.
+                    // Game mode is independent of repository fetching.
                     repo.Name,
                     repo.Repository
                 );

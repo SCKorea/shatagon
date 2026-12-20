@@ -1,19 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Helpers;
-using NSW.StarCitizen.Tools.Lib.Update;
+using NLog;
 using SCTool_Redesigned.Update;
+using SCTool_Redesigned.Utils;
 
 namespace SCTool_Redesigned.Localization
 {
-    class CustomGitHubRepository : GitHubUpdateRepository
+    class CustomGitHubRepository : IDisposable
     {
+        private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
         private static IDictionary<string, GitRelease[]?> _cache = new Dictionary<string, GitRelease[]?>();
 
         private const string GitHubApiUrl = "https://api.github.com/repos";
@@ -22,17 +24,29 @@ namespace SCTool_Redesigned.Localization
 
         private string _repoReleasesUrl;
 
-        public new GitHubDownloadType DownloadType { get; }
-        public new string? AuthToken { get; set; }
+        public string Name { get; }
+        public string Repository { get; }
+        public GitHubDownloadType DownloadType { get; }
+        public bool AllowPreReleases { get; set; } = true;
+        public string? AuthToken { get; set; }
+        public IEnumerable<UpdateInfo>? UpdateReleases { get; private set; }
 
-        public CustomGitHubRepository(HttpClient httpClient, GitHubDownloadType downloadType, CustomUpdateInfo.Factory gitHubUpdateInfoFactory, string name, string repository) :
-            base(httpClient, downloadType, gitHubUpdateInfoFactory.GetBaseGitHubUpdateInfo(), name, repository)
+        public CustomGitHubRepository(HttpClient httpClient, GitHubDownloadType downloadType, CustomUpdateInfo.Factory gitHubUpdateInfoFactory, string name, string repository)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentNullException(nameof(name));
+            if (string.IsNullOrWhiteSpace(repository))
+                throw new ArgumentNullException(nameof(repository));
+
+            Name = name;
+            Repository = repository;
             DownloadType = downloadType;
             _httpClient = httpClient;
             _repoReleasesUrl = $"{GitHubApiUrl}/{repository}/releases?per_page=100";
             _gitHubUpdateInfoFactory = gitHubUpdateInfoFactory;
         }
+
+        public void Dispose() { }
 
         public void ChangeReleasesUrl(string newReleasesUrl)
         {
@@ -74,7 +88,7 @@ namespace SCTool_Redesigned.Localization
             return _cache[_repoReleasesUrl];
         }
 
-        public override async Task<bool> CheckAsync(CancellationToken cancellationToken)
+        public async Task<bool> CheckAsync(CancellationToken cancellationToken)
         {
             var cache = _cache;
 
@@ -88,10 +102,65 @@ namespace SCTool_Redesigned.Localization
             return false;
         }
 
-        public override async Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath, CancellationToken cancellationToken, IDownloadProgress? downloadProgress) =>
-            await base.DownloadAsync(updateInfo, downloadPath, cancellationToken, downloadProgress);
+        public async Task<IEnumerable<UpdateInfo>> RefreshUpdatesAsync(CancellationToken cancellationToken)
+        {
+            var releases = await GetAllAsync(cancellationToken).ConfigureAwait(false);
+            UpdateReleases = SortAndFilterReleases(releases).ToList();
+            return UpdateReleases;
+        }
 
-        public override async Task<List<UpdateInfo>> GetAllAsync(CancellationToken cancellationToken)
+        public Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath, CancellationToken cancellationToken, IDownloadProgress? downloadProgress) =>
+            DownloadArchiveAsync(_httpClient, updateInfo.DownloadUrl, AuthToken, downloadPath, cancellationToken, downloadProgress);
+
+        internal static async Task<string> DownloadArchiveAsync(HttpClient httpClient, string downloadUrl, string? authToken,
+            string downloadPath, CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
+        {
+            Directory.CreateDirectory(downloadPath);
+            using var requestMessage = BuildDownloadRequestMessage(downloadUrl, authToken);
+            using var response = await httpClient.SendAsync(requestMessage,
+                HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            await using var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            if (downloadProgress != null && response.Content.Headers.ContentLength.HasValue)
+            {
+                downloadProgress.ReportContentSize(response.Content.Headers.ContentLength.Value);
+            }
+
+            var rawFileName = response.Content.Headers.ContentDisposition?.FileNameStar
+                ?? response.Content.Headers.ContentDisposition?.FileName;
+            var safeFileName = string.IsNullOrWhiteSpace(rawFileName)
+                ? $"localization-{Guid.NewGuid():N}.zip"
+                : Path.GetFileName(rawFileName.Trim().Trim('"'));
+            if (string.IsNullOrWhiteSpace(safeFileName))
+            {
+                safeFileName = $"localization-{Guid.NewGuid():N}.zip";
+            }
+
+            var tempFileName = Path.Combine(downloadPath, safeFileName);
+            try
+            {
+                await using var fileStream = File.Create(tempFileName);
+                if (downloadProgress != null)
+                {
+                    await contentStream.CopyToAsync(fileStream, 0x4000, cancellationToken,
+                        new Progress<long>(downloadProgress.ReportDownloadedSize)).ConfigureAwait(false);
+                }
+                else
+                {
+                    await contentStream.CopyToAsync(fileStream, 0x4000, cancellationToken).ConfigureAwait(false);
+                }
+            }
+            catch
+            {
+                if (File.Exists(tempFileName) && !FileUtils.DeleteFileNoThrow(tempFileName))
+                    _logger.Warn($"Failed remove temporary file: {tempFileName}");
+                throw;
+            }
+            return tempFileName;
+        }
+
+        public async Task<List<UpdateInfo>> GetAllAsync(CancellationToken cancellationToken)
         {
             var releases = await GetReleasesAsync(false, cancellationToken);
 
@@ -107,6 +176,13 @@ namespace SCTool_Redesigned.Localization
                 };
             }
             return Enumerable.Empty<UpdateInfo>().ToList();
+        }
+
+        private IEnumerable<UpdateInfo> SortAndFilterReleases(IEnumerable<UpdateInfo> releases)
+        {
+            if (AllowPreReleases)
+                return releases.OrderByDescending(v => v.GetVersion()).ThenByDescending(v => v.Released);
+            return releases.Where(v => !v.PreRelease).OrderByDescending(v => v.GetVersion()).ThenByDescending(v => v.Released);
         }
 
         private IEnumerable<UpdateInfo> GetSourceCodeUpdates(IEnumerable<GitRelease> releases)
@@ -142,8 +218,24 @@ namespace SCTool_Redesigned.Localization
             return requestMessage;
         }
 
+        private static HttpRequestMessage BuildDownloadRequestMessage(string requestUri, string? authToken)
+        {
+            var requestMessage = new HttpRequestMessage(HttpMethod.Get, requestUri);
+
+            if (!string.IsNullOrEmpty(authToken) && Uri.TryCreate(requestUri, UriKind.Absolute, out var uri) &&
+                uri.Scheme == Uri.UriSchemeHttps &&
+                (uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) ||
+                 uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+                 uri.Host.Equals("codeload.github.com", StringComparison.OrdinalIgnoreCase)))
+            {
+                requestMessage.Headers.Authorization = new AuthenticationHeaderValue("token", authToken);
+            }
+
+            return requestMessage;
+        }
+
         #region Git objects
-        public new class GitRelease
+        public class GitRelease
         {
             [JsonProperty("id")]
             public int? Id { get; private set; }
@@ -179,7 +271,7 @@ namespace SCTool_Redesigned.Localization
             }
         }
 
-        public new class GitAsset
+        public class GitAsset
         {
             [JsonProperty("name")]
             public string? Name { get; private set; }
@@ -188,31 +280,6 @@ namespace SCTool_Redesigned.Localization
             [JsonProperty("browser_download_url")]
             public string? ZipUrl { get; private set; }
         }
-
-        public new class GitRateLimit
-        {
-            [JsonProperty("rate")]
-            public GitRate Rate { get; }
-
-            [JsonConstructor]
-            public GitRateLimit(GitRate rate)
-            {
-                Rate = rate;
-            }
-        }
-
-        public new class GitRate
-        {
-            [JsonProperty("limit")]
-            public int? Limit { get; private set; }
-            [JsonProperty("remaining")]
-            public int? Remaining { get; private set; }
-            [JsonProperty("reset")]
-            public long? Reset { get; private set; }
-            [JsonProperty("used")]
-            public int? Used { get; private set; }
-        }
         #endregion
     }
-
 }

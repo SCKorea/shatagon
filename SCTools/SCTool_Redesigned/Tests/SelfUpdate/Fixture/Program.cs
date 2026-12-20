@@ -1,6 +1,5 @@
 using System.Reflection;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Update;
 using SCTool_Redesigned.Update;
 
 internal static class Program
@@ -84,22 +83,15 @@ internal static class Program
 
     private sealed class FixtureRepository(string directory, string incoming, string currentVersion) : IUpdateRepository
     {
-        private readonly GitHubUpdateInfo _update = new("Update", "1.4.1.3", "https://example.invalid/Shatagon.exe");
+        private readonly UpdateInfo _update = new("Update", "1.4.1.3", "https://example.invalid/Shatagon.exe");
         public string Name => "Shatagon";
         public string Repository => "fixture";
-        public string RepositoryUrl => "https://example.invalid";
         public UpdateRepositoryType Type => UpdateRepositoryType.GitHub;
         public string? CurrentVersion { get; private set; } = currentVersion;
-        public IEnumerable<UpdateInfo>? UpdateReleases => new[] { _update };
-        public UpdateInfo? LatestUpdateInfo => _update;
         public bool AllowPreReleases { get; set; }
-        public bool IsMonitorStarted => false;
-        public int MonitorRefreshTime => 0;
         public void SetCurrentVersion(string version) => CurrentVersion = version;
         public Task<List<UpdateInfo>> GetAllAsync(CancellationToken token) => Task.FromResult(new List<UpdateInfo> { _update });
-        public Task<IEnumerable<UpdateInfo>> RefreshUpdatesAsync(CancellationToken token) => Task.FromResult(UpdateReleases!);
-        public Task<UpdateInfo?> GetLatestAsync(CancellationToken token) => Task.FromResult<UpdateInfo?>(_update);
-        public Task<string> DownloadAsync(UpdateInfo update, string path, CancellationToken token, IDownloadProgress progress)
+        public Task<string> DownloadAsync(UpdateInfo update, string path, CancellationToken token, IDownloadProgress? progress)
         {
             var counterPath = Path.Combine(directory, "downloads.txt");
             var count = File.Exists(counterPath) ? int.Parse(File.ReadAllText(counterPath)) : 0;
@@ -108,13 +100,6 @@ internal static class Program
             File.Copy(incoming, destination, true);
             return Task.FromResult(destination);
         }
-        public Task<bool> CheckAsync(CancellationToken token) => Task.FromResult(true);
-        public UpdateInfo? UpdateCurrentVersion(string? fallback) => _update;
         public void Dispose() { }
-        public void MonitorStart(int refreshTime) { }
-        public void MonitorStop() { }
-        public event EventHandler? MonitorStarted { add { } remove { } }
-        public event EventHandler? MonitorStopped { add { } remove { } }
-        public event EventHandler<string>? MonitorNewVersion { add { } remove { } }
     }
 }

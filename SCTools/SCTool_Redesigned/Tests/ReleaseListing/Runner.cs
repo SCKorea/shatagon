@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
-using NSW.StarCitizen.Tools.Lib.Helpers;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Utils;
+
 using SCTool_Redesigned.Localization;
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Update;

@@ -1,6 +1,6 @@
 using System.Windows.Controls;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Localization;
+
+
 using SCTool_Redesigned.Utils;
 using SCTool_Redesigned.Windows;
 

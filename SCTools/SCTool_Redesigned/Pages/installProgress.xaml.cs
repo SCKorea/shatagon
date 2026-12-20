@@ -8,9 +8,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Localization;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Global;
+
+
 using SCTool_Redesigned.Utils;
 using SCTool_Redesigned.Localization;
 using SCTool_Redesigned.Update;
@@ -84,7 +84,7 @@ namespace SCTool_Redesigned.Pages
 
                 case MainWindow.InstallerMode.uninstall:
                     Phasetext.Content = Properties.Resources.UI_Desc_LocailzationUninstall;
-                    Uninstall(gameInfo, new GameSettings(gameInfo));
+                    Uninstall(gameInfo);
                     break;
 
                 case MainWindow.InstallerMode.disable:
@@ -276,7 +276,7 @@ namespace SCTool_Redesigned.Pages
             MainWindow.UI.Phase = RepositoryManager.GetLocalizationSource().HasVariant ? 7 : 6;
         }
 
-        private void Uninstall(GameInfo gameInfo, GameSettings gameSettings)
+        private void Uninstall(GameInfo gameInfo)
         {
             App.Logger.Info("Start localization uninstallation");
 
@@ -306,8 +306,7 @@ namespace SCTool_Redesigned.Pages
                         break;
 
                     case UninstallStatus.Partial:
-                        gameSettings.RemoveCurrentLanguage();
-                        gameSettings.Load();
+                        PatchLanguageManager.RemoveLanguage(GameConstants.GetUserConfigPath(gameInfo.RootFolderPath));
 
                         ProgBar.Value = ProgBar.Maximum;
 
@@ -341,7 +340,7 @@ namespace SCTool_Redesigned.Pages
                 return;
             }
 
-            gameSettings.Load();
+            PatchLanguageManager.RemoveLanguage(GameConstants.GetUserConfigPath(gameInfo.RootFolderPath));
 
             ProgBar.Value = ProgBar.Minimum;
 

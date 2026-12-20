@@ -5,17 +5,32 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using NLog;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Helpers;
-using NSW.StarCitizen.Tools.Lib.Localization;
+using SCTool_Redesigned.Global;
 using SCTool_Redesigned.Utils;
 using SCTool_Redesigned.Update;
 
 namespace SCTool_Redesigned.Localization
 {
+    internal sealed record LocalizationInstallOptions(
+        string OfficialLanguage,
+        bool VariantEnabled,
+        bool RequireSingleEntryAsset);
+
     public class CustomLocalizationInstaller : ILocalizationInstaller
     {
         private static readonly Logger _logger = LogManager.GetCurrentClassLogger();
+        internal static Func<LocalizationInstallOptions>? DefaultOptionsProvider { get; set; }
+        private readonly Func<LocalizationInstallOptions> _optionsProvider;
+
+        public CustomLocalizationInstaller()
+            : this(() => (DefaultOptionsProvider ?? throw new InvalidOperationException("Localization install options provider is not configured."))())
+        {
+        }
+
+        internal CustomLocalizationInstaller(Func<LocalizationInstallOptions> optionsProvider)
+        {
+            _optionsProvider = optionsProvider ?? throw new ArgumentNullException(nameof(optionsProvider));
+        }
 
         public InstallStatus Install(string zipFileName, string destinationFolder)
         {
@@ -33,10 +48,11 @@ namespace SCTool_Redesigned.Localization
 
             try
             {
+                var options = _optionsProvider();
                 var unpackDataDirPath = Path.Combine(destinationFolder, "temp_" + Path.GetRandomFileName());
                 unpackDataDir = Directory.CreateDirectory(unpackDataDirPath);
 
-                if (!Unpack(zipFileName, unpackDataDir.FullName))
+                if (!Unpack(zipFileName, unpackDataDir.FullName, options))
                 {
                     _logger.Error($"Failed unpack install package to: {unpackDataDirPath}");
                     return InstallStatus.PackageError;
@@ -53,9 +69,9 @@ namespace SCTool_Redesigned.Localization
                 Directory.Move(GameConstants.GetDataFolderPath(unpackDataDir.FullName), dataPathDir.FullName);
                 dataFolderReplaced = true;
 
-                var userConifgPath = Path.Combine(destinationFolder, "user.cfg");
+                var userConifgPath = GameConstants.GetUserConfigPath(destinationFolder);
 
-                if (!PatchLanguageManager.Enable(userConifgPath, App.Settings.GetOfficialLanauages()[App.Settings.GameLanguage]))
+                if (!PatchLanguageManager.Enable(userConifgPath, options.OfficialLanguage))
                 {
                     _logger.Error($"Failed to set the selected language in user.cfg: {userConifgPath}");
                     return InstallStatus.FileError;
@@ -116,7 +132,7 @@ namespace SCTool_Redesigned.Localization
                 return UninstallStatus.Failed;
             }
 
-            var userConifgPath = Path.Combine(destinationFolder, "user.cfg");
+            var userConifgPath = GameConstants.GetUserConfigPath(destinationFolder);
 
             if (File.Exists(userConifgPath))
             {
@@ -143,12 +159,12 @@ namespace SCTool_Redesigned.Localization
                 return LocalizationInstallationType.None;
             }
 
-            if (!Directory.Exists(Path.Combine(destinationFolder, "data")))
+            if (!Directory.Exists(GameConstants.GetDataFolderPath(destinationFolder)))
             {
                 return LocalizationInstallationType.None;
             }
 
-            var userConifgPath = Path.Combine(destinationFolder, "user.cfg");
+            var userConifgPath = GameConstants.GetUserConfigPath(destinationFolder);
 
             if (!File.Exists(userConifgPath))
             {
@@ -162,13 +178,12 @@ namespace SCTool_Redesigned.Localization
 
         public LocalizationInstallationType RevertLocalization(string destinationFolder)
         {
-            var userConifgPath = Path.Combine(destinationFolder, "user.cfg");
+            var userConifgPath = GameConstants.GetUserConfigPath(destinationFolder);
 
             if (!File.Exists(userConifgPath))
             {
                 return LocalizationInstallationType.None;
             }
-
 
             if (PatchLanguageManager.IsEnabled(userConifgPath))
             {
@@ -178,27 +193,26 @@ namespace SCTool_Redesigned.Localization
             }
             else
             {
-                return PatchLanguageManager.Enable(userConifgPath,
-                    App.Settings.GetOfficialLanauages()[App.Settings.GameLanguage])
+                var options = _optionsProvider();
+                return PatchLanguageManager.Enable(userConifgPath, options.OfficialLanguage)
                     ? LocalizationInstallationType.Enabled
                     : GetInstallationType(destinationFolder);
             }
         }
 
-        private static bool Unpack(string zipFileName, string destinationFolder)
+        private static bool Unpack(string zipFileName, string destinationFolder, LocalizationInstallOptions options)
         {
             using var archive = ZipFile.OpenRead(zipFileName);
-            var language = App.Settings.GetOfficialLanauages()[App.Settings.GameLanguage];
+            var language = options.OfficialLanguage;
             var target = $"data/Localization/{language}/global.ini";
-            var variantEnabled = RepositoryManager.GetLocalizationSource().HasVariant;
+            var variantEnabled = options.VariantEnabled;
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var destinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var selected = new List<(string Relative, ZipArchiveEntry Entry)>();
             var matches = 0;
             var newAsset = archive.Entries.Count == 1 &&
                 archive.Entries[0].FullName.Equals(target, StringComparison.Ordinal);
-            if (variantEnabled && RepositoryManager.TargetInfo is CustomUpdateInfo info &&
-                !((info.Assets?.Length ?? 0) == 0 && LegacyReleaseTags.All.Contains(info.TagName)) && !newAsset)
+            if (options.RequireSingleEntryAsset && !newAsset)
             {
                 _logger.Error($"Variant ZIP must contain only {target}: {zipFileName}");
                 return false;
@@ -223,7 +237,7 @@ namespace SCTool_Redesigned.Localization
                     break;
                 }
 
-                // Historical source ZIPs have exactly one repository root directory.
+                // Historical and non-variant source ZIPs have either a repository root directory or start at data/.
                 if (segments.Length < 2 || string.IsNullOrWhiteSpace(segments[0]))
                     continue;
                 var relative = name.StartsWith("data/", StringComparison.OrdinalIgnoreCase)

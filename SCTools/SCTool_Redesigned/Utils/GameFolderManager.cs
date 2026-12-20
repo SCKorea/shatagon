@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using NSW.StarCitizen.Tools.Lib.Global;
+using SCTool_Redesigned.Global;
 
 namespace SCTool_Redesigned.Utils
 {

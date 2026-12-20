@@ -3,24 +3,40 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Helpers;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Utils;
 
 namespace SCTool_Redesigned.Update
 {
-    internal sealed class ApplicationUpdateRepository : GitHubUpdateRepository
+    internal sealed class ApplicationUpdateRepository : IUpdateRepository
     {
         private readonly HttpClient _httpClient;
         private readonly string _releasesUrl;
 
+        public string Name { get; }
+        public string Repository { get; }
+        public UpdateRepositoryType Type => UpdateRepositoryType.GitHub;
+        public string? CurrentVersion { get; private set; }
+        public bool AllowPreReleases { get; set; } = true;
+        public string? AuthToken { get; set; }
+
         internal ApplicationUpdateRepository(HttpClient httpClient, string name, string repository)
-            : base(httpClient, GitHubDownloadType.Assets, GitHubUpdateInfo.Factory.NewWithVersionByTagName(), name, repository)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentNullException(nameof(name));
+            if (string.IsNullOrWhiteSpace(repository))
+                throw new ArgumentNullException(nameof(repository));
+
             _httpClient = httpClient;
+            Name = name;
+            Repository = repository;
             _releasesUrl = $"https://api.github.com/repos/{repository}/releases?per_page=100";
         }
 
-        public override async Task<List<UpdateInfo>> GetAllAsync(CancellationToken cancellationToken)
+        public void SetCurrentVersion(string version) => CurrentVersion = version;
+
+        public void Dispose() { }
+
+        public async Task<List<UpdateInfo>> GetAllAsync(CancellationToken cancellationToken)
         {
             using var request = CreateRequest(_releasesUrl);
             using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
@@ -46,7 +62,7 @@ namespace SCTool_Redesigned.Update
             return updates;
         }
 
-        public override async Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath,
+        public async Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath,
             CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
             if (updateInfo is not ApplicationUpdateInfo applicationUpdate)

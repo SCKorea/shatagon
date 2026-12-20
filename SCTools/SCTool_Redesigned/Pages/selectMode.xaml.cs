@@ -6,8 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Xml.Serialization;
 using Microsoft.Win32;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Localization;
+
+
 using SCTool_Redesigned.Utils;
 using SCTool_Redesigned.Windows;
 

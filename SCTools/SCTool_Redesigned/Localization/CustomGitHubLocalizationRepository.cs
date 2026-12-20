@@ -1,30 +1,33 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
-using NSW.StarCitizen.Tools.Lib.Global;
-using NSW.StarCitizen.Tools.Lib.Localization;
-using NSW.StarCitizen.Tools.Lib.Update;
 using SCTool_Redesigned.Update;
 
 namespace SCTool_Redesigned.Localization
 {
-    public class CustomGitHubLocalizationRepository : GitHubUpdateRepository, ILocalizationRepository
+    public class CustomGitHubLocalizationRepository
     {
         private readonly HttpClient _httpClient;
         private readonly string _repository;
-        public GameMode Mode { get; }
 
-        public CustomGitHubLocalizationRepository(HttpClient httpClient, GameMode mode, string name, string repository) :
-            base(httpClient, GitHubDownloadType.Sources, GitHubUpdateInfo.Factory.NewWithVersionByName(), name, repository)
+        public string Name { get; }
+        public string Repository => _repository;
+        public string? AuthToken { get; set; }
+
+        public CustomGitHubLocalizationRepository(HttpClient httpClient, string name, string repository, ILocalizationInstaller? installer = null)
         {
-            Mode = mode;
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentNullException(nameof(name));
+            if (string.IsNullOrWhiteSpace(repository))
+                throw new ArgumentNullException(nameof(repository));
+
+            Name = name;
             _httpClient = httpClient;
             _repository = repository;
+            Installer = installer ?? new CustomLocalizationInstaller();
         }
 
         private LocalizationReleaseClient ReleaseClient => new(_httpClient, _repository, AuthToken);
@@ -45,33 +48,13 @@ namespace SCTool_Redesigned.Localization
             });
         }
 
-        public ILocalizationInstaller Installer { get; } = new CustomLocalizationInstaller();
-
-        public override async Task<List<UpdateInfo>> GetAllAsync(CancellationToken cancellationToken)
+        public Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath,
+            CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
-            var updates = await base.GetAllAsync(cancellationToken).ConfigureAwait(false);
-
-            return updates;
-
-            //return updates.Where(i => IsTagNameForMode(i.TagName, Mode)).ToList();
+            return CustomGitHubRepository.DownloadArchiveAsync(
+                _httpClient, updateInfo.DownloadUrl, AuthToken, downloadPath, cancellationToken, downloadProgress);
         }
 
-        private static bool IsTagNameForMode(string tagName, GameMode mode)
-        {
-            if (mode != GameMode.LIVE)
-            {
-                return tagName.EndsWith($"-{mode}", StringComparison.OrdinalIgnoreCase);
-            }
-            int index = tagName.LastIndexOf("-", StringComparison.Ordinal);
-            if (index < 0 || index == tagName.Length - 1)
-            {
-                return true;
-            }
-            if (Enum.TryParse(tagName.Substring(index + 1), true, out GameMode tagMode))
-            {
-                return tagMode == mode;
-            }
-            return true;
-        }
+        public ILocalizationInstaller Installer { get; }
     }
 }

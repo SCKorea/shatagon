@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace NSW.StarCitizen.Tools.Lib.Helpers
+namespace SCTool_Redesigned.Utils
 {
     public static class FileUtils
     {

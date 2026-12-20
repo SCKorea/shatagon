@@ -1,9 +1,9 @@
 using System;
 using Newtonsoft.Json;
 
-namespace NSW.StarCitizen.Tools.Lib.Update
+namespace SCTool_Redesigned.Update
 {
-    public abstract class UpdateInfo
+    public class UpdateInfo
     {
         [JsonProperty]
         public string Name { get; }
@@ -15,17 +15,18 @@ namespace NSW.StarCitizen.Tools.Lib.Update
         public DateTimeOffset Released { get; protected set; }
         [JsonProperty]
         public bool PreRelease { get; protected set; }
+
         public override string ToString() => Name;
 
         [JsonConstructor]
-        protected UpdateInfo(string name, string tagName, string downloadUrl)
+        public UpdateInfo(string name, string tagName, string downloadUrl)
         {
             Name = name;
             TagName = tagName;
             DownloadUrl = downloadUrl;
         }
 
-        public abstract string GetVersion();
+        public virtual string GetVersion() => TagName;
 
         public string Dump() => $"(Name={Name}, TagName={TagName}, DownloadUrl={DownloadUrl}, Released={Released}, PreRelease={PreRelease})";
     }

@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using NSW.StarCitizen.Tools.Lib.Global;
+using SCTool_Redesigned.Global;
 using SCTool_Redesigned.Windows;
 
 namespace SCTool_Redesigned.Pages

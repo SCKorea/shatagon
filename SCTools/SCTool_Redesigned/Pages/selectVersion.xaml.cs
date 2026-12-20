@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
-using NSW.StarCitizen.Tools.Lib.Update;
+using SCTool_Redesigned.Update;
 using SCTool_Redesigned.Utils;
 
 namespace SCTool_Redesigned.Pages

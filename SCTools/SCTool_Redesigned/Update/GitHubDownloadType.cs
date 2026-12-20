@@ -1,4 +1,4 @@
-namespace NSW.StarCitizen.Tools.Lib.Update
+namespace SCTool_Redesigned.Update
 {
     public enum GitHubDownloadType
     {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using Newtonsoft.Json;
-using NSW.StarCitizen.Tools.Lib.Global;
 
 namespace SCTool_Redesigned.Settings
 {
@@ -56,7 +55,11 @@ namespace SCTool_Redesigned.Settings
         public Dictionary<string, string> GetOfficialLanauages() => new Dictionary<string, string>
         {
             { "English", "English" },
-            { "한국어", "korean_(south_korea)" }
+            { "한국어", "korean_(south_korea)" },
+            { "русский", "russian" },
+            { "Український", "ukrainian" },
+            { "Polskie", "polish_(poland)" },
+            { "简体中文", "chinese_(simplified)" }
         };
 
         public List<LocalizationSource> GetGameLanguages() => LocalizationSource.DefaultList;
