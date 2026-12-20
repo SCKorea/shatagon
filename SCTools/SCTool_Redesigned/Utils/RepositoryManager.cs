@@ -161,12 +161,6 @@ namespace SCTool_Redesigned.Utils
             return true;
         }
 
-        public static void RemoveInstalledRepository()
-        {
-            App.Settings.LIVE_Localization.Installations.Clear();
-            App.SaveAppSettings();
-        }
-
         public static List<string> GetLocalizationList()
         {
             var languages = _languageRepo;

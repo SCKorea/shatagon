@@ -4,7 +4,6 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-
 using SCTool_Redesigned.Update;
 using SCTool_Redesigned.Utils;
 
@@ -45,11 +44,10 @@ namespace SCTool_Redesigned.Pages
                 if (availableUpdate != null)
                 {
                     App.Logger.Info("Program is not the latest version.");
-                    App.Logger.Info("New Version found: "+availableUpdate.GetVersion());
+                    App.Logger.Info("New Version found: " + availableUpdate.GetVersion());
                     App.Logger.Info("Current Version: " + App.Version?.ToString(4));
 
-                    //FIXME:
-                    var downloadDialogAdapter = new DownloadProgressDialogAdapter(null, this);
+                    var downloadDialogAdapter = new DownloadProgressDialogAdapter(this);
                     var filePath = await _updater.DownloadVersionAsync(availableUpdate, _cancellationToken.Token, downloadDialogAdapter);
 
                     if (!_updater.ScheduleInstallUpdate(availableUpdate, filePath))
@@ -57,8 +55,6 @@ namespace SCTool_Redesigned.Pages
 
                     if (await InstallScheduledUpdateAsync())
                     {
-                        GoogleAnalytics.Hit(App.Settings.UUID, "/update", "Program Update");
-
                         Windows.MainWindow.UI.Quit();
                     }
                     return;
@@ -122,14 +118,12 @@ namespace SCTool_Redesigned.Pages
 
     public class DownloadProgressDialogAdapter : IDownloadProgress
     {
-        private readonly string _localizationVersion;
         private long _totalContentSize;
         private long _downloadedSize;
-        private updatePatcher _dialog;
+        private readonly updatePatcher _dialog;
 
-        public DownloadProgressDialogAdapter(string localizationVersion, updatePatcher dialog)
+        public DownloadProgressDialogAdapter(updatePatcher dialog)
         {
-            _localizationVersion = localizationVersion;
             _dialog = dialog;
         }
 
@@ -147,7 +141,6 @@ namespace SCTool_Redesigned.Pages
 
         private void UpdateDialogTaskInfo()
         {
-
             float downloadSizeMBytes = (float)_downloadedSize / (1024 * 1024);
             if (_totalContentSize > 0)
             {

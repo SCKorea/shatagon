@@ -26,8 +26,6 @@ namespace SCTool_Redesigned.Pages
 
             LangListBox.ItemsSource = UiLangList;
             LangListBox.SelectedValue = CultureInfo.InstalledUICulture.Name;
-
-            GoogleAnalytics.Hit(App.Settings.UUID, "/install", "Program Install");
         }
 
         private static Dictionary<string, string> GetSupportedUiLanguages()

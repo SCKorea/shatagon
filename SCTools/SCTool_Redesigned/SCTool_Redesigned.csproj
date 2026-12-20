@@ -59,7 +59,6 @@
     <PackageReference Include="Markdig.Wpf" Version="0.5.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="NLog" Version="5.3.2" />
-    <PackageReference Include="SoftCircuits.IniFileParser" Version="2.5.0" />
   </ItemGroup>
 
 

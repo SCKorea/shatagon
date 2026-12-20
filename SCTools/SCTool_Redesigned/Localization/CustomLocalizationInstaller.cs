@@ -3,7 +3,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using NLog;
 using SCTool_Redesigned.Global;
 using SCTool_Redesigned.Utils;
@@ -84,13 +83,6 @@ namespace SCTool_Redesigned.Localization
                 }
 
                 installationCompleted = true;
-            }
-            catch (CryptographicException e)
-            {
-                _logger.Error(e, "Exception during verify core");
-                _logger.Error(e.Message);
-
-                return InstallStatus.VerifyError;
             }
             catch (IOException e)
             {

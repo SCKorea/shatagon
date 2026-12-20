@@ -3,12 +3,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
-using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Windows;
 using NLog;
-using SCTool_Redesigned.Global;
-
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Utils;
 
@@ -20,12 +17,7 @@ namespace SCTool_Redesigned
     public partial class App : Application
     {
         public static NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-#if DEBUG
-        //public readonly static string ApiServer = "http://dev.muke.us";
-        public readonly static string ApiServer = "https://sc.galaxyhub.kr";
-#else
-        public readonly static string ApiServer = "https://sc.galaxyhub.kr";
-#endif
+
         internal App()
         {
             var nlogConfig = new NLog.Config.LoggingConfiguration();
@@ -74,7 +66,6 @@ namespace SCTool_Redesigned
                     throw new NullReferenceException("Directory path is empty");
                 }
 
-                //_appSettings = JsonHelper.ReadFile<AppSettings>(Path.Combine(executableDir, AppSettingsFileName)) ?? new AppSettings();
                 _appSettings = JsonHelper.ReadFile<AppSettings>(Path.Combine(LocalappDir, AppSettingsFileName)) ?? JsonHelper.ReadFile<AppSettings>(Path.Combine(executableDir, AppSettingsFileName)) ?? new AppSettings();
             }
 
@@ -113,9 +104,6 @@ namespace SCTool_Redesigned
 
             GameLauncherManager.Start();
         }
-
-        //from Program.Global
-        public static GameInfo? CurrentGame { get; set; }
 
         public static string? Name { get; } = Assembly.GetExecutingAssembly().GetName().Name ?? "UNKNOWN";
 

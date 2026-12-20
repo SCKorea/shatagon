@@ -27,7 +27,5 @@ namespace SCTool_Redesigned.Update
         }
 
         public virtual string GetVersion() => TagName;
-
-        public string Dump() => $"(Name={Name}, TagName={TagName}, DownloadUrl={DownloadUrl}, Released={Released}, PreRelease={PreRelease})";
     }
 }

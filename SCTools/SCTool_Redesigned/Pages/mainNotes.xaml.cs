@@ -29,7 +29,6 @@ namespace SCTool_Redesigned.Pages
 
             InitializeComponent();
             set_note(idx);
-            GoogleAnalytics.Hit(App.Settings.UUID, "/main", "Program Main");
         }
 
         public void set_note(int idx)

@@ -40,8 +40,6 @@ namespace SCTool_Redesigned.Windows
             UI = this;
             InitializeComponent();
 
-            GoogleAnalytics.Session(App.Settings.UUID, "start", true);
-
             if (!IsGameInstalled())
             {
                 MessageBox.Show(Properties.Resources.MSG_Decs_NoInstall, Properties.Resources.MSG_Title_NoInstall);
@@ -91,7 +89,7 @@ namespace SCTool_Redesigned.Windows
                         break;
 
                     case 3: //main Install
-                        SetLink(App.Settings.ToolLanguage);
+                        SetLink();
 
                         break;
 
@@ -411,7 +409,7 @@ namespace SCTool_Redesigned.Windows
             }
         }
 
-        private void SetLink(string language)
+        private void SetLink()
         {
             Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
             {
@@ -516,16 +514,7 @@ namespace SCTool_Redesigned.Windows
 
         internal void Quit()
         {
-            GoogleAnalytics.Session(App.Settings.UUID, "end", true);
             App.Close();
-        }
-
-        private void LazePageLoad(Frame frame, Page page)
-        {
-            Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
-            {
-                frame.Content = page;
-            }));
         }
 
         private void Quit(object sender, EventArgs e)

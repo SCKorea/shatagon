@@ -35,9 +35,6 @@ namespace SCTool_Redesigned.Pages
                     App.Logger.Info("Localization disable complete.");
                     break;
             }
-
-            //GoogleAnalytics.Hit(App.Settings.UUID, "/localization/install/finish", "install");
-            //App.Logger.Info("Localization installation complete.");
         }
     }
 }

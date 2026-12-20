@@ -18,8 +18,6 @@ namespace SCTool_Redesigned.Pages
             //VersionSelectListBox.ItemsSource = RepositoryManager.GetReleaseVersions();
             VersionSelectListBox.ItemsSource = RepositoryManager.GetInfos(false);
             VersionSelectListBox.SelectedIndex = 0;
-
-            GoogleAnalytics.Hit(App.Settings.UUID, "/localization/install/version", "Select Localization Version");
         }
 
         private void RefreshBtn_Click(object sender, RoutedEventArgs e)

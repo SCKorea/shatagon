@@ -15,7 +15,6 @@ namespace SCTool_Redesigned.Pages
     /// </summary>
     public partial class selectDir : Page
     {
-        private const string Defaultdir = @"C:\Program Files\Roberts Space Industries\StarCitizen";
         public selectDir()
         {
             InitializeComponent();

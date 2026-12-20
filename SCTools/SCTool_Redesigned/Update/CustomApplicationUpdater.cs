@@ -191,11 +191,6 @@ namespace SCTool_Redesigned.Update
 
         public UpdateInfo? GetScheduledUpdateInfo() => File.Exists(_schedInstallFilePath) ? JsonHelper.ReadFile<UpdateInfo>(_schedInstallJsonPath) : null;
 
-        public bool IsAlreadyInstalledVersion(UpdateInfo updateInfo) =>
-            ReleaseVersion.AreEqual(updateInfo.GetVersion(), _currentVersion);
-
-        public void ApplyScheduledUpdateProps(UpdateInfo updateInfo) => _updateRepository.SetCurrentVersion(updateInfo.GetVersion());
-
         public bool ScheduleInstallUpdate(UpdateInfo updateInfo, string filePath)
         {
             _logger.Info($"Schedule install update with version: {updateInfo.GetVersion()}");

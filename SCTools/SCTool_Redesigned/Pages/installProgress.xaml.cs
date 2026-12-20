@@ -117,7 +117,7 @@ namespace SCTool_Redesigned.Pages
                 return;
             }
 
-            var downloadDialogAdapter = new InstallDownloadProgressDialogAdapter(targetInstallation.InstalledVersion, this);
+            var downloadDialogAdapter = new InstallDownloadProgressDialogAdapter(this);
             var targetRepository = RepositoryManager.TargetRepository;
             var targetUpdateInfo = RepositoryManager.TargetInfo;
 
@@ -359,24 +359,15 @@ namespace SCTool_Redesigned.Pages
         {
 
         }
-
-
-
-        public void DisableInstallation()
-        {
-            ProgBar.Value = ProgBar.Maximum;
-        }
     }
     public class InstallDownloadProgressDialogAdapter : IDownloadProgress
     {
-        private readonly string _localizationVersion;
         private long _totalContentSize;
         private long _downloadedSize;
-        private installProgress _dialog;
+        private readonly installProgress _dialog;
 
-        public InstallDownloadProgressDialogAdapter(string localizationVersion, installProgress dialog)
+        public InstallDownloadProgressDialogAdapter(installProgress dialog)
         {
-            _localizationVersion = localizationVersion;
             _dialog = dialog;
         }
 

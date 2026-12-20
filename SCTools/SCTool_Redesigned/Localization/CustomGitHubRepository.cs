@@ -82,20 +82,6 @@ namespace SCTool_Redesigned.Localization
             return _cache[_repoReleasesUrl];
         }
 
-        public async Task<bool> CheckAsync(CancellationToken cancellationToken)
-        {
-            var cache = _cache;
-
-            if (await UpdateAsync(cancellationToken))
-            {
-                return true;
-            }
-
-            _cache = cache;
-
-            return false;
-        }
-
         public async Task<IEnumerable<UpdateInfo>> RefreshUpdatesAsync(CancellationToken cancellationToken)
         {
             var releases = await GetAllAsync(cancellationToken).ConfigureAwait(false);
