@@ -13,6 +13,7 @@ namespace SCTool_Redesigned.Update
     internal static class UpdateProcessHelper
     {
         private const string UpdateHandoffArgument = "--update-handoff";
+        private const string LegacyExecutableName = "Shatagon.exe";
         private const string InstalledExecutableName = "Olisar.exe";
         private const string BackupExecutableName = "Olisar.exe.old";
         private const string StagedExecutableName = "Olisar.exe.new";
@@ -261,6 +262,7 @@ namespace SCTool_Redesigned.Update
 
             var targetPath = Path.Combine(installDirectory, InstalledExecutableName);
             var backupPath = Path.Combine(installDirectory, BackupExecutableName);
+            var legacyPath = Path.Combine(installDirectory, LegacyExecutableName);
 
             try
             {
@@ -269,7 +271,9 @@ namespace SCTool_Redesigned.Update
                 if (string.IsNullOrWhiteSpace(previousPath))
                     return false;
 
-                if (!PathsEqual(previousPath, targetPath) && !PathsEqual(previousPath, backupPath))
+                if (!PathsEqual(previousPath, targetPath) &&
+                    !PathsEqual(previousPath, backupPath) &&
+                    !PathsEqual(previousPath, legacyPath))
                 {
                     // Previous process already exited and PID was reused.
                     return true;
