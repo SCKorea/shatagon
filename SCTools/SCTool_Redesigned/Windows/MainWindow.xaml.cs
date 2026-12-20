@@ -1,29 +1,32 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.Policy;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using NLog;
-using NLog.Config;
-using NLog.LayoutRenderers;
 using SCTool_Redesigned.Global;
 using SCTool_Redesigned.Update;
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Utils;
+using Wpf.Ui.Controls;
+using Image = System.Windows.Controls.Image;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using MessageBoxResult = System.Windows.MessageBoxResult;
 
 namespace SCTool_Redesigned.Windows
 {
     /// <summary>
     /// MainWindow.xaml에 대한 상호 작용 논리
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class MainWindow : FluentWindow
     {
         internal static MainWindow UI;
 
@@ -34,6 +37,8 @@ namespace SCTool_Redesigned.Windows
         private int _PhaseNumber;
         private PrefaceWindow _prologue;
         private ImageBrush _mainBG, _subBG;
+        private bool _isMainBgVisible = true;
+        private int _currentHubTab = 2;
 
         public MainWindow()
         {
@@ -49,13 +54,20 @@ namespace SCTool_Redesigned.Windows
             Title += " - " + App.Version?.ToString(4);
             _PhaseNumber = 0;
             _prologue = new PrefaceWindow();
-            _mainBG = new ImageBrush();
-            _subBG = new ImageBrush();
-            _mainBG.ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG1.png"));
-            //_mainBG.ImageSource = new BitmapImage(new Uri(@"/Resources/BG1.png", UriKind.Relative));
-            _mainBG.Stretch = Stretch.UniformToFill;
-            _subBG.ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG0.png"));
-            _subBG.Stretch = Stretch.UniformToFill;
+            _mainBG = new ImageBrush
+            {
+                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG1.png")),
+                Stretch = Stretch.UniformToFill
+            };
+            _subBG = new ImageBrush
+            {
+                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG0.png")),
+                Stretch = Stretch.UniformToFill
+            };
+
+            MainBgLayer.Background = _mainBG;
+            SubBgLayer.Background = _subBG;
+            MainBgLayer.Opacity = 1;
 
             Phase = 0;
         }
@@ -67,18 +79,17 @@ namespace SCTool_Redesigned.Windows
             {
                 switch (_PhaseNumber)   //required some works before Phase progression
                 {
-                    case 1:     //select laucher language
+                    case 1:     //select launcher language
                         //refresh with new UI language
                         logotitle.Content = Properties.Resources.UI_Title_ProgramTitle;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Previous;
-                        NextBtn.Text = Properties.Resources.UI_Button_Next;
-                        //InstallBtn.Content = Properties.Resources.UI_Button_InstallLocalization;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Previous;
+                        NextBtn.Content = Properties.Resources.UI_Button_Next;
                         UninstallBtn.Content = Properties.Resources.UI_Button_RemoveLocalization;
                         VariantBtn.Content = Properties.Resources.UI_Button_ChangeVariant;
                         DisableBtn.Content = Properties.Resources.UI_Button_DisableLocalization;
-                        Menu_patchnote.Text = Properties.Resources.UI_Tab_Main_ReleaseNote;
-                        Menu_qna.Text = Properties.Resources.UI_Tab_Main_Qna;
-                        Menu_credit.Text = Properties.Resources.UI_Tab_Main_Credit;
+                        Menu_patchnote.Content = Properties.Resources.UI_Tab_Main_ReleaseNote;
+                        Menu_qna.Content = Properties.Resources.UI_Tab_Main_Qna;
+                        Menu_credit.Content = Properties.Resources.UI_Tab_Main_Credit;
 
                         break;
 
@@ -93,7 +104,6 @@ namespace SCTool_Redesigned.Windows
 
                         break;
 
-
                     case 4: //select dir
                         if (string.IsNullOrWhiteSpace(App.Settings.GameFolder))
                         {
@@ -103,8 +113,7 @@ namespace SCTool_Redesigned.Windows
 
                         break;
 
-
-                    case 5: //select game mode 
+                    case 5: //select game mode
                         if (string.IsNullOrWhiteSpace(App.SelectedGameMode))
                         {
                             MessageBox.Show("설치된 게임 버전을 선택하십시오.", "설치된 게임 버전 선택", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -116,7 +125,6 @@ namespace SCTool_Redesigned.Windows
                     case 6:  //select Version
                         if (!RepositoryManager.IsAvailable())
                         {
-                            //_logger.Error($"Install localization mode path unavailable: {CurrentGame.RootFolderPath}");
                             MessageBox.Show(Properties.Resources.MSG_Desc_InvalidAccess,
                                 Properties.Resources.MSG_Title_GeneralError, MessageBoxButton.OK, MessageBoxImage.Error);
 
@@ -140,21 +148,25 @@ namespace SCTool_Redesigned.Windows
                         break;
                 }
 
-                //Console.WriteLine($"Change Phase {_PhaseNumber} to {value}");
+                int previousPhase = _PhaseNumber;
+                int direction = value > previousPhase ? 1 : (value < previousPhase ? -1 : 0);
+
                 _PhaseNumber = value;
                 NextBtn.IsEnabled = true;
                 NextBtn.Opacity = 1;
                 VariantBtn.Visibility = Visibility.Hidden;
+                UpdateStepIndicator(value);
+
                 switch (value)
                 {
                     case 0:     //launcher update
                         Hide();
-                        _prologue.Content = new Pages.updatePatcher();
+                        _prologue.SetPage(new Pages.updatePatcher());
                         _prologue.Show();
 
                         break;
 
-                    case 1:     //select laucher language
+                    case 1:     //select launcher language
                         if (string.IsNullOrWhiteSpace(App.Settings.ToolLanguage) == false)
                         {
                             Phase = 2;
@@ -162,7 +174,7 @@ namespace SCTool_Redesigned.Windows
                         }
 
                         Hide();
-                        _prologue.Content = new Pages.selectLang();
+                        _prologue.SetPage(new Pages.selectLang());
                         _prologue.Show();
 
                         break;
@@ -170,12 +182,11 @@ namespace SCTool_Redesigned.Windows
                     case 2: //select patch Language
                         DoNotCloseMainWindow = true;
                         _prologue.Close();
-                        Background = _mainBG;
+                        SetMainBackground(true, instant: true);
                         Show();
 
                         if (string.IsNullOrWhiteSpace(App.Settings.GameLanguage) == false)
                         {
-
                             if (!RepositoryManager.SetTargetRepository())
                             {
                                 MessageBox.Show(Properties.Resources.MSG_Desc_InvalidAccess, Properties.Resources.MSG_Title_GeneralError, MessageBoxButton.OK, MessageBoxImage.Error);
@@ -190,9 +201,7 @@ namespace SCTool_Redesigned.Windows
                             break;
                         }
 
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.selectPatchLang();
+                        SetFrameContent(left: null, right: null, all: new Pages.selectPatchLang());
                         logoCanvas.Visibility = Visibility.Visible;
                         logotitle.Visibility = Visibility.Visible;
                         logoCanvas.SetValue(Grid.ColumnSpanProperty, 2);
@@ -203,152 +212,105 @@ namespace SCTool_Redesigned.Windows
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = Visibility.Hidden;
                         PrevBtn.Visibility = Visibility.Hidden;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimateFadeIn(frame_all, 200, 10);
 
                         break;
 
                     case 3: //main Install
-                        Background = _mainBG;
-                        frame_left.Content = null;
-                        frame_right.Content = new Pages.mainNotes(2);
-                        frame_all.Content = null;
+                        SetMainBackground(true, instant: previousPhase <= 2);
+                        SetFrameContent(left: null, right: new Pages.mainNotes(2), all: null);
                         logoCanvas.Visibility = Visibility.Visible;
                         logotitle.Visibility = Visibility.Visible;
                         logotitle.Content = Properties.Resources.UI_Title_ProgramTitle;
                         InstallBtn.Visibility = Visibility.Visible;
                         NextBtn.Visibility = Visibility.Hidden;
                         PrevBtn.Visibility = Visibility.Hidden;
-                        Community_link1.IsEnabled = true;
-                        Community_link1.Visibility = Visibility.Visible;
-                        Community_link2.IsEnabled = true;
-                        Community_link2.Visibility = Visibility.Visible;
-                        Menu_patchnote.IsEnabled = true;
-                        Menu_patchnote.Visibility = Visibility.Visible;
-                        Menu_qna.IsEnabled = true;
-                        Menu_qna.Visibility = Visibility.Visible;
-                        Menu_credit.IsEnabled = true;
-                        Menu_credit.Visibility = Visibility.Visible;
-                        Menu_patchnote.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-                        Menu_credit.Foreground = (SolidColorBrush)App.Current.Resources["KeyPointBrush"];
-                        Menu_qna.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
+                        SetHubControlsVisible(true);
+                        SelectHubTab(2, instant: true);
+                        SetLink();
+
+                        UiMotion.AnimateFadeIn(frame_right, 230, offsetY: 0, delayMs: 0, offsetX: 16);
+                        UiMotion.AnimateFadeIn(InstallBtn, 210, offsetY: 6, delayMs: 35);
 
                         SetInstallbtnLabel();
 
                         break;
 
                     case 4: //select Dir
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.selectDir();
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.selectDir());
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
                         UninstallBtn.Visibility = Visibility.Hidden;
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = (App.Settings.GameFolder == null) ? Visibility.Hidden : Visibility.Visible;
-                        NextBtn.Text = Properties.Resources.UI_Button_Next;
+                        NextBtn.Content = Properties.Resources.UI_Button_Next;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Previous;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Previous;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
 
                         break;
 
-                    case 5: //selesct installed game mode
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.selectMode(_installmode);
+                    case 5: //select installed game mode
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.selectMode(_installmode));
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
                         UninstallBtn.Visibility = Visibility.Hidden;
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = (App.Settings.GameFolder == null) ? Visibility.Hidden : Visibility.Visible;
-                        NextBtn.Text = Properties.Resources.UI_Button_Next;
+                        NextBtn.Content = Properties.Resources.UI_Button_Next;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Previous;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Previous;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
+
                         break;
 
-                    case 6: //select Version //old 5
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.selectVersion();
+                    case 6: //select Version
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.selectVersion());
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
                         UninstallBtn.Visibility = Visibility.Hidden;
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = Visibility.Visible;
-                        NextBtn.Text = RepositoryManager.GetLocalizationSource().HasVariant
+                        NextBtn.Content = RepositoryManager.GetLocalizationSource().HasVariant
                             ? Properties.Resources.UI_Button_Next : Properties.Resources.UI_Button_Install;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Previous;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Previous;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
 
                         break;
 
                     case 7: //select variant
                         NextBtn.IsEnabled = false;
                         NextBtn.Opacity = 0.4;
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.selectVariant();
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.selectVariant());
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
                         UninstallBtn.Visibility = Visibility.Hidden;
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = Visibility.Visible;
-                        NextBtn.Text = Properties.Resources.UI_Button_Install;
+                        NextBtn.Content = Properties.Resources.UI_Button_Install;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Previous;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Previous;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
+
                         break;
 
                     case 8: //installing
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.installProgress(_installmode);
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.installProgress(_installmode));
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
@@ -356,44 +318,26 @@ namespace SCTool_Redesigned.Windows
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = Visibility.Hidden;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Cancel;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Cancel;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
 
                         break;
 
                     case 9: //installComplete
-                        Background = _subBG;
-                        frame_left.Content = null;
-                        frame_right.Content = null;
-                        frame_all.Content = new Pages.installComplete(_installmode);
+                        SetMainBackground(false);
+                        SetFrameContent(left: null, right: null, all: new Pages.installComplete(_installmode));
                         logoCanvas.Visibility = Visibility.Hidden;
                         logotitle.Visibility = Visibility.Hidden;
                         InstallBtn.Visibility = Visibility.Hidden;
                         UninstallBtn.Visibility = Visibility.Hidden;
                         DisableBtn.Visibility = Visibility.Hidden;
                         NextBtn.Visibility = Visibility.Visible;
-                        NextBtn.Text = Properties.Resources.UI_Button_Return;
+                        NextBtn.Content = Properties.Resources.UI_Button_Return;
                         PrevBtn.Visibility = Visibility.Visible;
-                        PrevBtn.Text = Properties.Resources.UI_Button_Quit;
-                        Community_link1.IsEnabled = false;
-                        Community_link1.Visibility = Visibility.Hidden;
-                        Community_link2.IsEnabled = false;
-                        Community_link2.Visibility = Visibility.Hidden;
-                        Menu_patchnote.IsEnabled = false;
-                        Menu_patchnote.Visibility = Visibility.Hidden;
-                        Menu_qna.IsEnabled = false;
-                        Menu_qna.Visibility = Visibility.Hidden;
-                        Menu_credit.IsEnabled = false;
-                        Menu_credit.Visibility = Visibility.Hidden;
+                        PrevBtn.Content = Properties.Resources.UI_Button_Quit;
+                        SetHubControlsVisible(false);
+                        UiMotion.AnimatePageEntrance(frame_all, direction);
 
                         break;
 
@@ -405,7 +349,116 @@ namespace SCTool_Redesigned.Windows
                     default:
                         throw new Exception(value.ToString() + " Phase is not exist");
                 }
-                //Console.WriteLine($"Change Phase {value} ended");
+            }
+        }
+
+        private void SetFrameContent(object? left, object? right, object? all)
+        {
+            ApplyFrame(frame_left, left);
+            ApplyFrame(frame_right, right);
+            ApplyFrame(frame_all, all);
+        }
+
+        private static void ApplyFrame(Frame frame, object? content)
+        {
+            frame.Content = content;
+            bool active = content != null;
+            frame.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            frame.IsHitTestVisible = active;
+        }
+
+        private void SetMainBackground(bool showMain, bool instant = false)
+        {
+            if (_isMainBgVisible == showMain && !instant)
+                return;
+
+            _isMainBgVisible = showMain;
+            double targetOpacity = showMain ? 1.0 : 0.0;
+
+            if (instant)
+            {
+                MainBgLayer.BeginAnimation(UIElement.OpacityProperty, null);
+                MainBgLayer.Opacity = targetOpacity;
+            }
+            else
+            {
+                UiMotion.AnimateOpacity(MainBgLayer, targetOpacity, 280);
+            }
+        }
+
+        private void SetHubControlsVisible(bool visible)
+        {
+            var vis = visible ? Visibility.Visible : Visibility.Hidden;
+            CommunityPanel.IsEnabled = visible;
+            CommunityPanel.Visibility = vis;
+            MenuTabsContainer.IsEnabled = visible;
+            MenuTabsContainer.Visibility = vis;
+        }
+
+        private void SelectHubTab(int idx, bool instant = false)
+        {
+            _currentHubTab = idx;
+            Menu_patchnote.IsChecked = idx == 0;
+            Menu_qna.IsChecked = idx == 1;
+            Menu_credit.IsChecked = idx == 2;
+
+            const double colWidth = 108.0;
+            const double indicatorWidth = 68.0;
+            double targetX = idx * colWidth + (colWidth - indicatorWidth) / 2.0;
+            UiMotion.AnimateTabIndicator(TabIndicator, targetX, indicatorWidth, instant);
+        }
+
+        private void UpdateStepIndicator(int phase)
+        {
+            if (phase < 4 || phase > 9)
+            {
+                StepIndicatorHost.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            bool hasVariant = _installmode == InstallerMode.install && RepositoryManager.GetLocalizationSource().HasVariant;
+            int totalSteps = _installmode == InstallerMode.install ? (hasVariant ? 5 : 4) : 3;
+            int currentStep = phase switch
+            {
+                4 => 0,
+                5 => 1,
+                6 => 2,
+                7 => 3,
+                8 or 9 => totalSteps - 1,
+                _ => 0
+            };
+
+            StepIndicatorHost.Visibility = Visibility.Visible;
+            StepDotsPanel.Children.Clear();
+
+            var activeBrush = (Brush)FindResource("KeyPointHoverBrush");
+            var doneBrush = new SolidColorBrush(Color.FromArgb(0x99, 0xB8, 0x4C, 0xE0));
+            var idleBrush = new SolidColorBrush(Color.FromArgb(0x30, 0xDC, 0xE8, 0xF5));
+
+            for (int i = 0; i < totalSteps; i++)
+            {
+                bool isActive = i == currentStep;
+                bool isDone = i < currentStep;
+
+                var segment = new Border
+                {
+                    Height = 3,
+                    Width = isActive ? 34 : 14,
+                    CornerRadius = new CornerRadius(1.5),
+                    Margin = new Thickness(i == 0 ? 0 : 6, 0, 0, 0),
+                    Background = isActive ? activeBrush : (isDone ? doneBrush : idleBrush)
+                };
+
+                if (isActive)
+                {
+                    var growAnim = new DoubleAnimation(14, 34, TimeSpan.FromMilliseconds(220))
+                    {
+                        EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    segment.BeginAnimation(FrameworkElement.WidthProperty, growAnim);
+                }
+
+                StepDotsPanel.Children.Add(segment);
             }
         }
 
@@ -414,12 +467,13 @@ namespace SCTool_Redesigned.Windows
             Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
             {
                 Community_link1.Source = Base64ToImage(Properties.Resources.UI_Button_Image_Community_1).Source;
-                Community_link1.ToolTip = Properties.Resources.UI_Button_Tooltip_Community_1;
+                CommunityBtn1.ToolTip = Properties.Resources.UI_Button_Tooltip_Community_1;
                 Community_link2.Source = Base64ToImage(Properties.Resources.UI_Button_Image_Community_2).Source;
-                Community_link2.ToolTip = Properties.Resources.UI_Button_Tooltip_Community_2;
+                CommunityBtn2.ToolTip = Properties.Resources.UI_Button_Tooltip_Community_2;
             }));
         }
-        private void NextBtn_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+
+        private void NextBtn_Click(object sender, RoutedEventArgs e)
         {
             if (!NextBtn.IsEnabled) return;
             switch (Phase)
@@ -467,10 +521,10 @@ namespace SCTool_Redesigned.Windows
         {
             if (Phase != 7) return;
             NextBtn.IsEnabled = available;
-            NextBtn.Opacity = available ? 1 : 0.4;
+            UiMotion.AnimateOpacity(NextBtn, available ? 1.0 : 0.4, 150);
         }
 
-        private void PrevBtn_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        private void PrevBtn_Click(object sender, RoutedEventArgs e)
         {
             switch (Phase)
             {
@@ -517,7 +571,7 @@ namespace SCTool_Redesigned.Windows
             App.Close();
         }
 
-        private void Quit(object sender, EventArgs e)
+        private void Quit(object? sender, EventArgs e)
         {
             Quit();
         }
@@ -560,30 +614,15 @@ namespace SCTool_Redesigned.Windows
         private void DisableBtn_Click(object sender, RoutedEventArgs e)
         {
             // TODO
-
-            /*
-            if (App.IsRunGame())
-            {
-                MessageBox.Show(Properties.Resources.MSG_Decs_TurnOffGame, Properties.Resources.MSG_Title_TurnOffGame);
-            }
-
-            _installmode = InstallerMode.disable;
-            Phase = 6;
-            if (IsLocalizationInstalled())
-                MessageBox.Show(Properties.Resources.MSG_Desc_Enable);
-            else
-                MessageBox.Show(Properties.Resources.MSG_Desc_Disable);
-            Phase = 3;
-            */
         }
 
-        private void Open_Community_1(object sender, MouseButtonEventArgs e) => Process.Start(new ProcessStartInfo
+        private void Open_Community_1(object sender, RoutedEventArgs e) => Process.Start(new ProcessStartInfo
         {
             FileName = Properties.Resources.UI_Button_Link_Community_1,
             UseShellExecute = true
         });
 
-        private void Open_Community_2(object sender, MouseButtonEventArgs e) => Process.Start(new ProcessStartInfo
+        private void Open_Community_2(object sender, RoutedEventArgs e) => Process.Start(new ProcessStartInfo
         {
             FileName = Properties.Resources.UI_Button_Link_Community_2,
             UseShellExecute = true
@@ -607,40 +646,28 @@ namespace SCTool_Redesigned.Windows
             return img;
         }
 
-        private void Menu_patchnote_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void Menu_patchnote_Click(object sender, RoutedEventArgs e)
         {
-            Menu_patchnote.Foreground = (SolidColorBrush)App.Current.Resources["KeyPointBrush"];
-            Menu_credit.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-            Menu_qna.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-
-            ((Pages.mainNotes)frame_right.Content).set_note(0);
+            int dir = 0 - _currentHubTab;
+            SelectHubTab(0);
+            if (frame_right.Content is Pages.mainNotes notes)
+                notes.set_note(0, dir);
         }
 
-        private void Menu_qna_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void Menu_qna_Click(object sender, RoutedEventArgs e)
         {
-            Menu_patchnote.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-            Menu_credit.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-            Menu_qna.Foreground = (SolidColorBrush)App.Current.Resources["KeyPointBrush"];
-
-            ((Pages.mainNotes)frame_right.Content).set_note(1);
+            int dir = 1 - _currentHubTab;
+            SelectHubTab(1);
+            if (frame_right.Content is Pages.mainNotes notes)
+                notes.set_note(1, dir);
         }
 
-        private void Menu_credit_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void Menu_credit_Click(object sender, RoutedEventArgs e)
         {
-            Menu_patchnote.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-            Menu_credit.Foreground = (SolidColorBrush)App.Current.Resources["KeyPointBrush"];
-            Menu_qna.Foreground = (SolidColorBrush)App.Current.Resources["TextBrush"];
-
-            ((Pages.mainNotes)frame_right.Content).set_note(2);
-        }
-        private void Border_MouseLeftDown(object sender, MouseButtonEventArgs e)
-        {
-            DragMove();
-        }
-
-        private void Quit(object sender, RoutedEventArgs e)
-        {
-            Quit();
+            int dir = 2 - _currentHubTab;
+            SelectHubTab(2);
+            if (frame_right.Content is Pages.mainNotes notes)
+                notes.set_note(2, dir);
         }
 
         private void SetInstallbtnLabel()
@@ -652,7 +679,7 @@ namespace SCTool_Redesigned.Windows
                 List<string> mismatch = [];
                 var release = RepositoryManager.GetInfos(false);
                 var gameFolder = App.Settings.GameFolder;
-                
+
                 List<string> installedGameFolders = [];
 
                 if (!string.IsNullOrEmpty(gameFolder))
@@ -728,7 +755,6 @@ namespace SCTool_Redesigned.Windows
 
                 App.Logger.Info("Installation Status");
                 App.Logger.Info($"Installed: {installed.Count} | Mismatch: {mismatch.Count} | Update: {update.Count}");
-                
 
                 _MainBtnState = MainBtnMode.install;
 
@@ -753,6 +779,9 @@ namespace SCTool_Redesigned.Windows
 
                 Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
                 {
+                    if (Phase != 3)
+                        return;
+
                     switch (_MainBtnState)
                     {
                         case MainBtnMode.install:
@@ -772,9 +801,17 @@ namespace SCTool_Redesigned.Windows
                     if (installed.Count > 0)
                     {
                         UninstallBtn.Visibility = Visibility.Visible;
-                        VariantBtn.Visibility = RepositoryManager.GetLocalizationSource().HasVariant
-                            ? Visibility.Visible : Visibility.Hidden;
-                        //DisableBtn.Visibility = Visibility.Visible; //TODO
+                        UiMotion.AnimateFadeIn(UninstallBtn, 190, 6);
+
+                        if (RepositoryManager.GetLocalizationSource().HasVariant)
+                        {
+                            VariantBtn.Visibility = Visibility.Visible;
+                            UiMotion.AnimateFadeIn(VariantBtn, 220, 8);
+                        }
+                        else
+                        {
+                            VariantBtn.Visibility = Visibility.Hidden;
+                        }
                     }
                 }));
             });
@@ -784,6 +821,5 @@ namespace SCTool_Redesigned.Windows
         {
             return !string.IsNullOrEmpty(GameLauncherManager.GetInstalledPath()) && Directory.Exists(App.LocalappDir);
         }
-
     }
 }

@@ -1,19 +1,98 @@
 <Page x:Class="SCTool_Redesigned.Pages.selectDir"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:local="clr-namespace:SCTool_Redesigned.Pages"
       xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
-      mc:Ignorable="d" 
+      mc:Ignorable="d"
       d:DesignHeight="440" d:DesignWidth="800"
       Title="selectDir">
 
-    <Grid>
-        <Label x:Name="PhaseNumber" Content="{x:Static lang:Resources.UI_Title_Step_01}" FontWeight="Bold" HorizontalAlignment="Left" Margin="50,40,0,0" VerticalAlignment="Top" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource GmarketSansB}" FontSize="36"/>
-        <Label x:Name="Phasetext" Content="{x:Static lang:Resources.UI_Desc_ChooseStarCItizenFolder}" HorizontalAlignment="Left" Margin="50,90,0,0" VerticalAlignment="Top" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}" FontSize="18"/>
-        <Label x:Name="PhaseDesc" Content="{x:Static lang:Resources.UI_Desc_ChooseStarCitizenFolerExample}" HorizontalAlignment="Left" Margin="50,120,0,0" VerticalAlignment="Top" Foreground="{StaticResource MediumGreyBrush}" FontFamily="{StaticResource SCDream5}" FontSize="18"/>
-        <Button x:Name="PhaseBtn" Content="{x:Static lang:Resources.UI_Button_Edit}" HorizontalAlignment="Right" Height="35" Margin="0,0,50,30" VerticalAlignment="Bottom" Width="80" Style="{StaticResource subBtnStyle}" FontSize="18" Click="dialogBtn_Click"/>
-        <Label x:Name="PhasePath" Content="{x:Static lang:Resources.UI_Desc_ChooseStarCItizenFolderBtn}" Margin="50,0,155,30" VerticalAlignment="Bottom" HorizontalAlignment="left" Foreground="{StaticResource MediumGreyBrush}"  FontFamily="{StaticResource SCDream5}" FontSize="18" Width="595"/>
+    <Grid Margin="50,36,50,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <Label x:Name="PhaseNumber"
+                   Content="{x:Static lang:Resources.UI_Title_Step_01}"
+                   FontWeight="Bold"
+                   Padding="0"
+                   Foreground="{StaticResource TextBrush}"
+                   FontFamily="{StaticResource GmarketSansB}"
+                   FontSize="36"/>
+            <Label x:Name="Phasetext"
+                   Content="{x:Static lang:Resources.UI_Desc_ChooseStarCItizenFolder}"
+                   Margin="0,8,0,0"
+                   Padding="0"
+                   Foreground="{StaticResource TextBrush}"
+                   FontFamily="{StaticResource SCDream5}"
+                   FontSize="18"/>
+            <Label x:Name="PhaseDesc"
+                   Content="{x:Static lang:Resources.UI_Desc_ChooseStarCitizenFolerExample}"
+                   Margin="0,6,0,0"
+                   Padding="0"
+                   Foreground="{StaticResource SubTextBrush}"
+                   FontFamily="{StaticResource SCDream5}"
+                   FontSize="15"/>
+        </StackPanel>
+
+        <!-- Bottom Folder Path Card + Tactile Edit Button -->
+        <Grid Grid.Row="2" VerticalAlignment="Bottom">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="PathCard"
+                    Grid.Column="0"
+                    CornerRadius="3"
+                    Background="{StaticResource SurfaceCardBrush}"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource SurfaceBorderBrush}"
+                    Height="44"
+                    Margin="0,0,12,0"
+                    ClipToBounds="True">
+                <Grid>
+                    <Border Width="3"
+                            HorizontalAlignment="Left"
+                            Background="{StaticResource KeyPointBrush}"
+                            Opacity="0.85"
+                            IsHitTestVisible="False"/>
+                    <Grid Margin="16,0,14,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Symbol="Folder24"
+                                       FontSize="19"
+                                       Foreground="{StaticResource KeyPointHoverBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,0"/>
+                        <TextBlock x:Name="PhasePath"
+                                   Grid.Column="1"
+                                   Text="{x:Static lang:Resources.UI_Desc_ChooseStarCItizenFolderBtn}"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource SubTextBrush}"
+                                   FontFamily="{StaticResource SCDream5}"
+                                   FontSize="15"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Button x:Name="PhaseBtn"
+                    Grid.Column="1"
+                    Content="{x:Static lang:Resources.UI_Button_Edit}"
+                    Height="44"
+                    MinWidth="96"
+                    Style="{StaticResource subBtnStyle}"
+                    FontSize="16"
+                    Click="dialogBtn_Click"/>
+        </Grid>
     </Grid>
 </Page>

@@ -1,16 +1,66 @@
 <Page x:Class="SCTool_Redesigned.Pages.installComplete"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:local="clr-namespace:SCTool_Redesigned.Pages"
       xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
-      mc:Ignorable="d" 
+      mc:Ignorable="d"
       d:DesignHeight="440" d:DesignWidth="800"
       Title="installComplete">
 
-    <Grid>
-        <Label x:Name="PhaseNumber" Content="{x:Static lang:Resources.UI_Title_Step_03}" FontWeight="Bold" HorizontalAlignment="Left" Margin="50,40,0,0" VerticalAlignment="Top" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource GmarketSansB}" FontSize="36"/>
-        <Label x:Name="Phasetext" Content="{x:Static lang:Resources.UI_Desc_InstallationComplete}" HorizontalAlignment="Left" Margin="50,90,0,0" VerticalAlignment="Top" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}" FontSize="18"/>
+    <Grid Margin="50,36,50,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <Label x:Name="PhaseNumber"
+                   Content="{x:Static lang:Resources.UI_Title_Step_03}"
+                   FontWeight="Bold"
+                   Padding="0"
+                   Foreground="{StaticResource TextBrush}"
+                   FontFamily="{StaticResource GmarketSansB}"
+                   FontSize="36"/>
+            <Label x:Name="Phasetext"
+                   Content="{x:Static lang:Resources.UI_Desc_InstallationComplete}"
+                   Margin="0,8,0,0"
+                   Padding="0"
+                   Foreground="{StaticResource TextBrush}"
+                   FontFamily="{StaticResource SCDream5}"
+                   FontSize="18"/>
+        </StackPanel>
+
+        <!-- RSI Aerospace HUD Lock-In Completion Emblem + Expanding Pulse Ring -->
+        <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="120" Height="120">
+            <Ellipse x:Name="PulseRing"
+                     Width="78"
+                     Height="78"
+                     Stroke="{StaticResource KeyPointHoverBrush}"
+                     StrokeThickness="1.5"
+                     Opacity="0"/>
+
+            <Grid x:Name="SuccessBadge" Width="88" Height="88">
+                <Ellipse Fill="#2AB84CE0">
+                    <Ellipse.Effect>
+                        <BlurEffect Radius="22"/>
+                    </Ellipse.Effect>
+                </Ellipse>
+                <Border Width="74"
+                        Height="74"
+                        CornerRadius="37"
+                        Background="#CC101721"
+                        BorderThickness="1.5"
+                        BorderBrush="{StaticResource KeyPointHoverBrush}">
+                    <ui:SymbolIcon Symbol="Checkmark24"
+                                   FontSize="34"
+                                   Foreground="{StaticResource KeyPointHighlightBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
 </Page>

@@ -87,7 +87,9 @@ namespace SCTool_Redesigned.Pages
             App.Settings.GameFolder = verifyedPath;
             App.SaveAppSettings();
 
-            PhasePath.Content = verifyedPath;
+            PhasePath.Text = verifyedPath;
+            PhasePath.Foreground = (System.Windows.Media.Brush)FindResource("TextBrush");
+            SCTool_Redesigned.Utils.UiMotion.PulseConfirm(PathCard);
 
             MainWindow.UI.Dispatcher.Invoke(DispatcherPriority.Normal, new Action(delegate
             {

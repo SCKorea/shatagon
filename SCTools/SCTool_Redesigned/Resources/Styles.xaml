@@ -1,214 +1,454 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                     xmlns:markdig="clr-namespace:Markdig.Wpf;assembly=Markdig.Wpf">
-    <Color x:Key="BackgroundColor">#253139</Color>
-    <Color x:Key="HeavyGreyColor">#525b60</Color>
-    <Color x:Key="MediumGreyColor">#848d91</Color>
-    <Color x:Key="TextColor">#ffffff</Color>
-    <Color x:Key="KeyPointColor">#c351e3</Color>
 
-    <SolidColorBrush x:Key="BackgroundBrush">#253139</SolidColorBrush>
-    <SolidColorBrush x:Key="HeavyGreyBrush">#525b60</SolidColorBrush>
-    <SolidColorBrush x:Key="MediumGreyBrush">#848d91</SolidColorBrush>
-    <SolidColorBrush x:Key="TextBrush">#ffffff</SolidColorBrush>
-    <SolidColorBrush x:Key="KeyPointBrush">#c351e3</SolidColorBrush>
-    <SolidColorBrush x:Key="ButtonBackgroundBrush">#99000000</SolidColorBrush>
+    <!-- RSI Launcher Aerospace Palette — Tuned Ultraviolet / Purple Accent -->
+    <Color x:Key="BackgroundColor">#0D131B</Color>
+    <Color x:Key="HeavyGreyColor">#2A3645</Color>
+    <Color x:Key="MediumGreyColor">#7F93A6</Color>
+    <Color x:Key="TextColor">#F2F6FA</Color>
+    <Color x:Key="KeyPointColor">#B84CE0</Color>
+    <Color x:Key="KeyPointHoverColor">#D26AF5</Color>
+    <Color x:Key="KeyPointHighlightColor">#E6A8FF</Color>
+    <Color x:Key="KeyPointPressedColor">#8E2DB5</Color>
+    <Color x:Key="SubTextColor">#9AB0C4</Color>
 
-    <!--Image rendering-->
-    <Style TargetType="Image">
-        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="5" Direction="270" Color="Black" RenderingBias="Quality" ShadowDepth="2" />
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="CommunityStyle" TargetType="Image">
-        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
-        <Setter Property="Stretch" Value="Fill"/>
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect ShadowDepth="0" Color="{StaticResource KeyPointColor}" BlurRadius="10" RenderingBias="Quality" />
-                    </Setter.Value>
-                </Setter>
-            </Trigger>
-        </Style.Triggers>
-        <!--<Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <BeginStoryboard.Storyboard>
-                            <Storyboard Duration="0:0:0.50">
-                                <DoubleAnimation Storyboard.TargetProperty="(Image.Width)" From="{x:Null}" To="40"/>
-                            </Storyboard>
-                        </BeginStoryboard.Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <BeginStoryboard.Storyboard>
-                            <Storyboard Duration="0:0:0.50">
-                                <DoubleAnimation Storyboard.TargetProperty="(Image.Width)" From="{x:Null}" To="25"/>
-                            </Storyboard>
-                        </BeginStoryboard.Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
-            </Trigger>
-        </Style.Triggers>-->
-    </Style>
-    
-    <!--Text rendering-->
-    <Style TargetType="{x:Type TextBlock}">
-        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
-        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-    </Style>
-    <Style x:Key="menuTabStyle" TargetType="{x:Type TextBlock}">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="5" Direction="270" Color="Black" RenderingBias="Quality" ShadowDepth="2" />
-            </Setter.Value>
-        </Setter>
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <ColorAnimation Storyboard.TargetProperty="(TextBlock.Foreground).(SolidColorBrush.Color)" From="{x:Null}" To="{StaticResource KeyPointColor}" Duration="0:0:0.10" AutoReverse="False" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <Storyboard>
-                                <ColorAnimation Storyboard.TargetProperty="(TextBlock.Foreground).(SolidColorBrush.Color)" To="{x:Null}" Duration="0:0:0.1" AutoReverse="False" />
-                            </Storyboard>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-    <Style TargetType="{x:Type Label}">
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="5" Direction="270" Color="Black" RenderingBias="Quality" ShadowDepth="2" />
-            </Setter.Value>
-        </Setter>
-    </Style>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0D131B"/>
+    <SolidColorBrush x:Key="HeavyGreyBrush" Color="#2A3645"/>
+    <SolidColorBrush x:Key="MediumGreyBrush" Color="#7F93A6"/>
+    <SolidColorBrush x:Key="SubTextBrush" Color="#9AB0C4"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F2F6FA"/>
+    <SolidColorBrush x:Key="KeyPointBrush" Color="#B84CE0"/>
+    <SolidColorBrush x:Key="KeyPointHoverBrush" Color="#D26AF5"/>
+    <SolidColorBrush x:Key="KeyPointHighlightBrush" Color="#E6A8FF"/>
+    <SolidColorBrush x:Key="KeyPointSoftBrush" Color="#26B84CE0"/>
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#BA0E151E"/>
 
-    <!-- font embed -->
+    <!-- Aerospace Translucent Surface & Hairline Tokens -->
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="#CC101721"/>
+    <SolidColorBrush x:Key="SurfaceCardHoverBrush" Color="#DD172230"/>
+    <SolidColorBrush x:Key="SurfaceBorderBrush" Color="#24DCE8F5"/>
+    <SolidColorBrush x:Key="SurfaceBorderStrongBrush" Color="#44DCE8F5"/>
+    <SolidColorBrush x:Key="SurfaceAccentBorderBrush" Color="#B8B84CE0"/>
+
+    <LinearGradientBrush x:Key="PrimaryCtaGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8E2DB5" Offset="0"/>
+        <GradientStop Color="#B84CE0" Offset="0.55"/>
+        <GradientStop Color="#CF62F2" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="SelectedCardWash" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#3AB84CE0" Offset="0"/>
+        <GradientStop Color="#1CB84CE0" Offset="0.45"/>
+        <GradientStop Color="#0AB84CE0" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Crisp RSI Aerospace Easing Functions -->
+    <QuarticEase x:Key="EaseOutQuart" EasingMode="EaseOut"/>
+    <CubicEase x:Key="EaseOutCubic" EasingMode="EaseOut"/>
+    <QuadraticEase x:Key="EaseOutQuad" EasingMode="EaseOut"/>
+
+    <!-- Embedded Fonts -->
     <FontFamily x:Key="GmarketSansB">/resources/fonts/GmarketSansBold.otf#G마켓 산스 Bold</FontFamily>
     <FontFamily x:Key="GmarketSansM">/resources/fonts/GmarketSansMedium.otf#G마켓 산스 Medium</FontFamily>
     <FontFamily x:Key="SCDream3">/resources/fonts/SCDream3.otf#에스코어 드림 3 Light</FontFamily>
     <FontFamily x:Key="SCDream5">/resources/fonts/SCDream5.otf#에스코어 드림 5 Medium</FontFamily>
     <FontFamily x:Key="SCDream9">/resources/fonts/SCDream9.otf#에스코어 드림 9 Black</FontFamily>
 
+    <!-- Crisp Image & Text Rendering -->
+    <Style TargetType="Image">
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+    </Style>
+
+    <Style x:Key="CommunityStyle" TargetType="Image">
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+        <Setter Property="Stretch" Value="Uniform"/>
+    </Style>
+
+    <Style TargetType="{x:Type TextBlock}">
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    </Style>
+
+    <Style TargetType="{x:Type Label}">
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+    </Style>
+
+    <Style x:Key="menuTabStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+    </Style>
+
+    <!-- Primary CTA Button (RSI Launcher Launch/Install Style with Diagonal Hover Sheen Sweep) -->
     <Style x:Key="keyPointBtnStyle" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="{StaticResource KeyPointBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="Background" Value="{StaticResource PrimaryCtaGradient}"/>
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="FontFamily" Value="{StaticResource GmarketSansM}"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="Border" CornerRadius="5" BorderThickness="0" Padding="2" BorderBrush="{StaticResource KeyPointBrush}" Background="{TemplateBinding Background}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <!-- Controlled Ultraviolet Outer Bloom -->
+                        <Border x:Name="GlowLayer"
+                                CornerRadius="4"
+                                Background="{StaticResource KeyPointBrush}"
+                                Opacity="0.16"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <BlurEffect Radius="18"/>
+                            </Border.Effect>
+                        </Border>
+
+                        <!-- Crisp Aerospace Rectangular Frame -->
+                        <Border x:Name="Border"
+                                CornerRadius="3"
+                                BorderThickness="1"
+                                BorderBrush="#66F0C4FF"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <!-- Top Micro Highlight Edge -->
+                                <Border VerticalAlignment="Top"
+                                        Height="1"
+                                        Background="#55FFFFFF"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- Hover Luminance Layer -->
+                                <Border x:Name="HoverOverlay"
+                                        Background="#22FFFFFF"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- Diagonal RSI Hover Sheen Sweep -->
+                                <Border x:Name="Sheen"
+                                        Width="64"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,-8"
+                                        Opacity="0"
+                                        IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                            <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                            <GradientStop Color="#44FFFFFF" Offset="0.5"/>
+                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.RenderTransform>
+                                        <TransformGroup>
+                                            <SkewTransform AngleX="-24"/>
+                                            <TranslateTransform X="-110"/>
+                                        </TransformGroup>
+                                    </Border.RenderTransform>
+                                </Border>
+
+                                <!-- Pressed Darken Layer -->
+                                <Border x:Name="PressOverlay"
+                                        Background="#33080410"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Margin="10,0"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Crisp Keyboard Focus Frame -->
+                        <Border x:Name="FocusRing"
+                                CornerRadius="4"
+                                Margin="-3"
+                                BorderThickness="1"
+                                BorderBrush="{StaticResource KeyPointHighlightBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="#CCF4D0FF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="GlowLayer" Storyboard.TargetProperty="Opacity" To="0.52" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sheen" Storyboard.TargetProperty="Opacity" From="0.95" To="0" Duration="0:0:0.46"/>
+                                        <DoubleAnimation Storyboard.TargetName="Sheen" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)" From="-100" To="320" Duration="0:0:0.46" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="GlowLayer" Storyboard.TargetProperty="Opacity" To="0.16" Duration="0:0:0.20" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="GlowLayer" Storyboard.TargetProperty="Opacity" To="0.24" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.982" Duration="0:0:0.06" EasingFunction="{StaticResource EaseOutQuad}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.982" Duration="0:0:0.06" EasingFunction="{StaticResource EaseOutQuad}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.38"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-    
+
+    <!-- Secondary Brand Button (RSI Outline + Left Accent Notch: Uninstall / Change Variant) -->
     <Style x:Name="mainBtnStyle" TargetType="{x:Type Button}">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Background" Value="{StaticResource ButtonBackgroundBrush}"/>
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="BorderBrush" Value="#77B84CE0"/>
+        <Setter Property="FontSize" Value="15"/>
         <Setter Property="FontFamily" Value="{StaticResource GmarketSansM}"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="Border" CornerRadius="5" BorderThickness="2" Padding="2" BorderBrush="{StaticResource KeyPointBrush}" Background="{TemplateBinding Background}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="GlowLayer"
+                                CornerRadius="3"
+                                Background="{StaticResource KeyPointBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <BlurEffect Radius="12"/>
+                            </Border.Effect>
+                        </Border>
+
+                        <Border x:Name="Border"
+                                CornerRadius="3"
+                                BorderThickness="1"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Border x:Name="HoverFill"
+                                        Background="{StaticResource SelectedCardWash}"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <Border x:Name="HoverBorder"
+                                        BorderThickness="1"
+                                        BorderBrush="#DDD26AF5"
+                                        CornerRadius="3"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- RSI Left Vertical Accent Notch -->
+                                <Border x:Name="LeftNotch"
+                                        Width="3"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource KeyPointBrush}"
+                                        Opacity="0.85"
+                                        IsHitTestVisible="False"/>
+
+                                <Border x:Name="PressOverlay"
+                                        Background="#2A000000"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Margin="12,0"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource KeyPointBrush}"/>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource TextBrush}"/>
-                            <Setter TargetName="Border" Property="CornerRadius" Value="5.5"/>
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="CornerRadius" Value="5.5"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="GlowLayer" Storyboard.TargetProperty="Opacity" To="0.28" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="LeftNotch" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="GlowLayer" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetName="LeftNotch" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
 
-                        <EventTrigger RoutedEvent="Button.MouseEnter">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <ThicknessAnimation Storyboard.TargetName="Border" Storyboard.TargetProperty="BorderThickness" Duration="0:0:0.10" FillBehavior="HoldEnd" To="0,0,0,0" />
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.982" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.982" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
 
-                        <EventTrigger RoutedEvent="Button.MouseLeave">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <ThicknessAnimation Storyboard.TargetName="Border" Storyboard.TargetProperty="BorderThickness" Duration="0:0:0.10" FillBehavior="HoldEnd" To="2,2,2,2" />
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                            
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.38"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <EventTrigger RoutedEvent="Button.MouseEnter">
-                <BeginStoryboard>
-                    <Storyboard>
-                        <ColorAnimation Storyboard.TargetProperty="Background.Color" To="{StaticResource KeyPointColor}" Duration="0:0:0.10" AutoReverse="False"/>
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-            <EventTrigger RoutedEvent="Button.MouseLeave">
-                <BeginStoryboard>
-                    <Storyboard>
-                        <ColorAnimation Storyboard.TargetProperty="Background.Color" To="{x:Null}" Duration="0:0:0.10" AutoReverse="False"/>
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-        </Style.Triggers>
     </Style>
 
+    <!-- Utility / Action Button (RSI Slate Tile: Edit Folder, Refresh, Retry) -->
     <Style x:Key="subBtnStyle" TargetType="{x:Type Button}">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="Background" Value="{StaticResource HeavyGreyBrush}"/>
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Background" Value="#CC16202C"/>
+        <Setter Property="BorderBrush" Value="#2ADCE8F5"/>
+        <Setter Property="FontSize" Value="15"/>
         <Setter Property="FontFamily" Value="{StaticResource GmarketSansM}"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="Border" CornerRadius="4" BorderThickness="3" Padding="2" BorderBrush="Transparent" Background="{TemplateBinding Background}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="Border"
+                                CornerRadius="3"
+                                BorderThickness="1"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}">
+                            <Grid>
+                                <Border x:Name="HoverOverlay"
+                                        CornerRadius="2"
+                                        Background="#1ADCE8F5"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <Border x:Name="HoverBorder"
+                                        CornerRadius="3"
+                                        Margin="-1"
+                                        BorderThickness="1"
+                                        BorderBrush="#99C351E3"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <Border x:Name="PressOverlay"
+                                        CornerRadius="2"
+                                        Background="#28000000"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Margin="12,0"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource MediumGreyBrush}"/>
-
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
 
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource MediumGreyBrush}"/>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource TextBrush}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.98" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.98" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.38"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -216,148 +456,884 @@
         </Setter>
     </Style>
 
+    <!-- Wizard Navigation Buttons (RSI Aerospace Directional Controls) -->
+    <Style x:Key="NavPrevBtnStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="#D8E4F0"/>
+        <Setter Property="FontFamily" Value="{StaticResource SCDream5}"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="PillBg"
+                                CornerRadius="3"
+                                Background="#1ADCE8F5"
+                                BorderThickness="1"
+                                BorderBrush="#33DCE8F5"
+                                Opacity="0"/>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,7,14,7">
+                            <ui:SymbolIcon x:Name="Chevron"
+                                           Symbol="ChevronLeft20"
+                                           FontSize="17"
+                                           Margin="0,1,5,0"
+                                           Foreground="{TemplateBinding Foreground}">
+                                <ui:SymbolIcon.RenderTransform>
+                                    <TranslateTransform X="0"/>
+                                </ui:SymbolIcon.RenderTransform>
+                            </ui:SymbolIcon>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="-4" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.97" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.97" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.35"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NavNextBtnStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="#DE82FA"/>
+        <Setter Property="FontFamily" Value="{StaticResource SCDream5}"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="PillBg"
+                                CornerRadius="3"
+                                Background="#33B84CE0"
+                                BorderThickness="1"
+                                BorderBrush="#99D26AF5"
+                                Opacity="0"/>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,7,12,7">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                            <ui:SymbolIcon x:Name="Chevron"
+                                           Symbol="ChevronRight20"
+                                           FontSize="17"
+                                           Margin="5,1,0,0"
+                                           Foreground="{TemplateBinding Foreground}">
+                                <ui:SymbolIcon.RenderTransform>
+                                    <TranslateTransform X="0"/>
+                                </ui:SymbolIcon.RenderTransform>
+                            </ui:SymbolIcon>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="4" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PillBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.97" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.97" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.35"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Main Hub Bottom Tab RadioButton (RSI Launcher Navigation Rail Style) -->
+    <Style x:Key="MenuTabRadioStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="#8FA5BA"/>
+        <Setter Property="FontFamily" Value="{StaticResource SCDream5}"/>
+        <Setter Property="FontSize" Value="14.5"/>
+        <Setter Property="FontWeight" Value="DemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="HoverBg"
+                                CornerRadius="2"
+                                Background="#14DCE8F5"
+                                Opacity="0"
+                                Margin="2,3"/>
+
+                        <Border x:Name="CheckedGlow"
+                                CornerRadius="2"
+                                Opacity="0"
+                                Margin="2,3"
+                                IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0.5,1" EndPoint="0.5,0">
+                                    <GradientStop Color="#2CB84CE0" Offset="0"/>
+                                    <GradientStop Color="#00B84CE0" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="10,6"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter Property="Foreground" Value="#E6A8FF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedGlow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedGlow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.97" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.97" Duration="0:0:0.05"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Community Social Icon Tile (RSI Angular Glass Tile) -->
+    <Style x:Key="CommunityIconBtnStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="Glow"
+                                CornerRadius="4"
+                                Background="{StaticResource KeyPointBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Effect>
+                                <BlurEffect Radius="10"/>
+                            </Border.Effect>
+                        </Border>
+
+                        <Border x:Name="Bg"
+                                CornerRadius="3"
+                                Background="#99101721"
+                                BorderThickness="1"
+                                BorderBrush="#26DCE8F5">
+                            <Grid>
+                                <Border x:Name="HoverTint"
+                                        CornerRadius="3"
+                                        Background="#33B84CE0"
+                                        BorderThickness="1"
+                                        BorderBrush="#B8D26AF5"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverTint" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.13"/>
+                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0.38" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.07" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.07" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverTint" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.95" Duration="0:0:0.06"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.95" Duration="0:0:0.06"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.04" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.04" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Close Button Style (Kept for Compatibility) -->
     <Style x:Key="CloseBtnStyle" TargetType="{x:Type Button}">
-        <Setter Property="Foreground" Value="White"></Setter>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="Border" BorderBrush="Transparent" Background="{TemplateBinding Background}">
+                    <Border x:Name="Border" CornerRadius="3" Padding="8,4" Background="Transparent">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="Transparent"/>
+                            <Setter TargetName="Border" Property="Background" Value="#CCc42b1c"/>
                         </Trigger>
-
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="Transparent"/>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="Transparent"/>
+                            <Setter TargetName="Border" Property="Background" Value="#FFa12014"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Foreground" Value="#c351e3"/>
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
-    <!--COMBOBOX-->
+    <!-- Channel Selection Card ListBoxItem (RSI Environment Selector Card — LIVE/PTU/EPTU) -->
+    <Style x:Key="ChannelCardItemStyle" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <TranslateTransform X="0"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="Card"
+                                CornerRadius="3"
+                                Height="54"
+                                Background="{StaticResource SurfaceCardBrush}"
+                                BorderThickness="1"
+                                BorderBrush="{StaticResource SurfaceBorderBrush}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Border x:Name="HoverOverlay"
+                                        Background="#14DCE8F5"
+                                        BorderThickness="1"
+                                        BorderBrush="#77C351E3"
+                                        CornerRadius="3"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <Border x:Name="SelectedOverlay"
+                                        Background="{StaticResource SelectedCardWash}"
+                                        BorderThickness="1"
+                                        BorderBrush="{StaticResource KeyPointHoverBrush}"
+                                        CornerRadius="3"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- Flush-Left Full-Height Aerospace Telemetry Status Bar -->
+                                <Border x:Name="AccentBar"
+                                        Width="3"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource KeyPointHoverBrush}"
+                                        Opacity="0"
+                                        RenderTransformOrigin="0.5,0.5"
+                                        IsHitTestVisible="False">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleY="0.15"/>
+                                    </Border.RenderTransform>
+                                </Border>
+
+                                <Grid Margin="20,0,18,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+
+                                    <!-- Angular HUD Selection Indicator -->
+                                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                                        <Border x:Name="RadioFrame"
+                                                Width="18"
+                                                Height="18"
+                                                CornerRadius="3"
+                                                BorderBrush="#48DCE8F5"
+                                                BorderThickness="1.2"
+                                                Background="#330B1016"/>
+                                        <Border x:Name="CheckBadge"
+                                                Width="18"
+                                                Height="18"
+                                                CornerRadius="3"
+                                                Background="{StaticResource KeyPointBrush}"
+                                                BorderBrush="{StaticResource KeyPointHighlightBrush}"
+                                                BorderThickness="1"
+                                                Opacity="0"
+                                                RenderTransformOrigin="0.5,0.5">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="0.65" ScaleY="0.65"/>
+                                            </Border.RenderTransform>
+                                            <ui:SymbolIcon Symbol="Checkmark12" FontSize="11" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="2.5" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutCubic}"/>
+                                        <DoubleAnimation Storyboard.TargetName="AccentBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="AccentBar" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.13"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SelectedOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="AccentBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="AccentBar" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.15" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.65" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.65" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Feature Selection Interactive Toggle Card CheckBox (RSI Settings Toggle Row) -->
+    <Style x:Key="FeatureCardCheckBoxStyle" TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,0,10,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <Border x:Name="Card"
+                                CornerRadius="3"
+                                Background="{StaticResource SurfaceCardBrush}"
+                                BorderThickness="1"
+                                BorderBrush="{StaticResource SurfaceBorderBrush}"
+                                ClipToBounds="True">
+                            <Grid>
+                                <Border x:Name="HoverOverlay"
+                                        CornerRadius="3"
+                                        Background="#14DCE8F5"
+                                        BorderThickness="1"
+                                        BorderBrush="#66C351E3"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <Border x:Name="CheckedOverlay"
+                                        CornerRadius="3"
+                                        Background="{StaticResource SelectedCardWash}"
+                                        BorderThickness="1"
+                                        BorderBrush="#B8C351E3"
+                                        Margin="-1"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <!-- Flush-Left Active Indicator Stripe -->
+                                <Border x:Name="CheckedStripe"
+                                        Width="3"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource KeyPointHoverBrush}"
+                                        Opacity="0"
+                                        IsHitTestVisible="False"/>
+
+                                <Grid Margin="18,12,16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ContentPresenter Grid.Column="0"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,16,0"/>
+
+                                    <!-- Precision RSI Angular Toggle Switch -->
+                                    <Grid Grid.Column="1" Width="40" Height="20" VerticalAlignment="Center">
+                                        <Border x:Name="SwitchTrackOff"
+                                                CornerRadius="3"
+                                                Background="#2ADCE8F5"
+                                                BorderThickness="1"
+                                                BorderBrush="#3ADCE8F5"/>
+                                        <Border x:Name="SwitchTrackOn"
+                                                CornerRadius="3"
+                                                Background="{StaticResource KeyPointBrush}"
+                                                BorderThickness="1"
+                                                BorderBrush="{StaticResource KeyPointHighlightBrush}"
+                                                Opacity="0"/>
+                                        <Border x:Name="SwitchThumb"
+                                                Width="14"
+                                                Height="14"
+                                                CornerRadius="2"
+                                                Background="#F5F8FC"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                Margin="3,0,0,0"
+                                                RenderTransformOrigin="0.5,0.5">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform X="0"/>
+                                            </Border.RenderTransform>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.992" Duration="0:0:0.05"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.992" Duration="0:0:0.05"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                        <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.13" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedStripe" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="SwitchTrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="20" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="CheckedStripe" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="SwitchTrackOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.13"/>
+                                        <DoubleAnimation Storyboard.TargetName="SwitchThumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOutQuart}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- RSI Aerospace Dropdown ComboBox (Full-Area Click Target) -->
     <ControlTemplate x:Key="ComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
-        <Grid>
+        <Grid x:Name="Root"
+              Background="Transparent"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch"
+              Cursor="Hand">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition />
-                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="38" />
             </Grid.ColumnDefinitions>
-            <Border
-                  x:Name="Border" 
-                  Grid.ColumnSpan="2"
-                  CornerRadius="2"
-                  Background="{StaticResource HeavyGreyBrush}"
-                  BorderBrush="{StaticResource HeavyGreyBrush}"
-                  BorderThickness="3" />
-            <Border 
-                  Grid.Column="0"
-                  CornerRadius="2" 
-                  Margin="1" 
-                  Background="{StaticResource HeavyGreyBrush}" 
-                  BorderBrush="{StaticResource HeavyGreyBrush}"
-                  BorderThickness="0" />
-            <Path 
-                  x:Name="Arrow"
-                  Grid.Column="1"     
-                  Fill="{StaticResource MediumGreyBrush}"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  Data="M0,0 L0,2 L4,6 L8,2 L8,0 L4,4 z"
-                />
+
+            <Border x:Name="Border"
+                    Grid.ColumnSpan="2"
+                    CornerRadius="3"
+                    Background="#D9101721"
+                    BorderBrush="#2EDCE8F5"
+                    BorderThickness="1" />
+
+            <Border x:Name="HoverOverlay"
+                    Grid.ColumnSpan="2"
+                    CornerRadius="3"
+                    Background="#14DCE8F5"
+                    BorderBrush="#99C351E3"
+                    BorderThickness="1"
+                    Opacity="0"
+                    IsHitTestVisible="False"/>
+
+            <Border x:Name="OpenOverlay"
+                    Grid.ColumnSpan="2"
+                    CornerRadius="3"
+                    Background="#22B84CE0"
+                    BorderBrush="{StaticResource KeyPointHoverBrush}"
+                    BorderThickness="1"
+                    Opacity="0"
+                    IsHitTestVisible="False"/>
+
+            <Border x:Name="PressOverlay"
+                    Grid.ColumnSpan="2"
+                    CornerRadius="3"
+                    Background="#22000000"
+                    Opacity="0"
+                    IsHitTestVisible="False"/>
+
+            <ui:SymbolIcon x:Name="Arrow"
+                           Grid.Column="1"
+                           Symbol="ChevronDown20"
+                           FontSize="15"
+                           Foreground="#C8DCEB"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           RenderTransformOrigin="0.5,0.5"
+                           IsHitTestVisible="False">
+                <ui:SymbolIcon.RenderTransform>
+                    <RotateTransform Angle="0"/>
+                </ui:SymbolIcon.RenderTransform>
+            </ui:SymbolIcon>
         </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="HoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="PressOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="OpenOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                            <DoubleAnimation Storyboard.TargetName="Arrow" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="180" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOutQuart}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="OpenOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.13"/>
+                            <DoubleAnimation Storyboard.TargetName="Arrow" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOutQuart}"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <ControlTemplate x:Key="ComboBoxTextBox" TargetType="{x:Type TextBox}">
-        <Border x:Name="PART_ContentHost" Focusable="False" Background="{TemplateBinding Background}"/>
+        <Border x:Name="PART_ContentHost" Focusable="False" Background="Transparent"/>
     </ControlTemplate>
 
     <Style x:Key="{x:Type ComboBox}" TargetType="{x:Type ComboBox}">
-        <Setter Property="SnapsToDevicePixels" Value="true"/>
-        <Setter Property="OverridesDefaultStyle" Value="true"/>
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
-        <Setter Property="ScrollViewer.CanContentScroll" Value="true"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
         <Setter Property="MinWidth" Value="120"/>
-        <Setter Property="MinHeight" Value="20"/>
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="FontFamily" Value="{StaticResource SCDream5}"/>
+        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBox}">
                     <Grid>
-                        <ToggleButton 
-                            Name="ToggleButton" 
-                            Template="{StaticResource ComboBoxToggleButton}" 
-                            Grid.Column="2" 
-                            Focusable="false"
-                            IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}"
-                            ClickMode="Press">
-                        </ToggleButton>
-                        <ContentPresenter Name="ContentSite" IsHitTestVisible="False"  Content="{TemplateBinding SelectionBoxItem}"
-                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                            ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                            Margin="8,3,23,3"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Left" />
-                        <TextBox x:Name="PART_EditableTextBox"
-                            Style="{x:Null}" 
-                            Template="{StaticResource ComboBoxTextBox}" 
-                            VerticalAlignment="Center" 
-                            HorizontalAlignment="Left"
-                            Margin="8,3,23,3"
-                            Focusable="True" 
-                            Background="{StaticResource HeavyGreyBrush}"
-                            Foreground="{StaticResource TextBrush}"
-                            Visibility="Hidden"
-                            IsReadOnly="{TemplateBinding IsReadOnly}"/>
-                        <Popup 
-                            Name="Popup"
-                            Placement="Bottom"
-                            IsOpen="{TemplateBinding IsDropDownOpen}"
-                            AllowsTransparency="True" 
-                            Focusable="False"
-                            PopupAnimation="Slide">
+                        <ToggleButton x:Name="ToggleButton"
+                                      Style="{x:Null}"
+                                      OverridesDefaultStyle="True"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      Template="{StaticResource ComboBoxToggleButton}"
+                                      Focusable="False"
+                                      IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      ClickMode="Press"/>
 
-                            <Grid Name="DropDown"
-                              SnapsToDevicePixels="True"                
-                              MinWidth="{TemplateBinding ActualWidth}"
-                              MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <Border 
-                                x:Name="DropDownBorder"
-                                Background="{StaticResource HeavyGreyBrush}"
-                                CornerRadius="3"
-                                BorderThickness="1"
-                                BorderBrush="Transparent"/>
-                                <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="ContentSite"
+                                          IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          Margin="14,3,42,3"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Left" />
+
+                        <TextBox x:Name="PART_EditableTextBox"
+                                 Style="{x:Null}"
+                                 Template="{StaticResource ComboBoxTextBox}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Left"
+                                 Margin="14,3,42,3"
+                                 Focusable="True"
+                                 Background="Transparent"
+                                 Foreground="{StaticResource TextBrush}"
+                                 Visibility="Hidden"
+                                 IsReadOnly="{TemplateBinding IsReadOnly}"/>
+
+                        <Popup x:Name="Popup"
+                               Placement="Bottom"
+                               VerticalOffset="3"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Grid x:Name="DropDown"
+                                  SnapsToDevicePixels="True"
+                                  MinWidth="{TemplateBinding ActualWidth}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                  Margin="0,0,0,8">
+                                <Border x:Name="DropDownBorder"
+                                        Background="#F80D141D"
+                                        CornerRadius="3"
+                                        BorderThickness="1"
+                                        BorderBrush="#55C351E3">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.65" Color="Black"/>
+                                    </Border.Effect>
+                                </Border>
+                                <ScrollViewer Margin="4,5" SnapsToDevicePixels="True">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
                                 </ScrollViewer>
                             </Grid>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="HasItems" Value="false">
-                            <Setter TargetName="DropDownBorder" Property="MinHeight" Value="95"/>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="DropDownBorder" Property="MinHeight" Value="64"/>
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="false">
+                        <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{StaticResource MediumGreyBrush}"/>
+                            <Setter Property="Opacity" Value="0.48"/>
                         </Trigger>
-                        <Trigger Property="IsGrouping" Value="true">
-                            <Setter Property="ScrollViewer.CanContentScroll" Value="false"/>
+                        <Trigger Property="IsGrouping" Value="True">
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
                         </Trigger>
-                        <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="true">
-                            <Setter TargetName="DropDownBorder" Property="CornerRadius" Value="3"/>
-                            <Setter TargetName="DropDownBorder" Property="Margin" Value="0,2,0,0"/>
-                        </Trigger>
-                        <Trigger Property="IsEditable"  Value="true">
-                            <Setter Property="IsTabStop" Value="false"/>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False"/>
                             <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
                         </Trigger>
@@ -365,32 +1341,72 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-        </Style.Triggers>
     </Style>
 
-    <!-- SimpleStyles: ComboBoxItem -->
     <Style x:Key="{x:Type ComboBoxItem}" TargetType="{x:Type ComboBoxItem}">
-        <Setter Property="SnapsToDevicePixels" Value="true"/>
-        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-        <Setter Property="OverridesDefaultStyle" Value="true"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Foreground" Value="#D6E2EE"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,1"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ComboBoxItem}">
-                    <Border Name="Border"
-                              Padding="2"
-                              SnapsToDevicePixels="true">
-                        <ContentPresenter />
+                    <Border x:Name="Border"
+                            CornerRadius="2"
+                            Padding="11,7"
+                            Background="Transparent"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Border x:Name="HoverBg"
+                                    CornerRadius="2"
+                                    Margin="-11,-7"
+                                    Background="#1CDCE8F5"
+                                    Opacity="0"
+                                    IsHitTestVisible="False"/>
+                            <Border x:Name="SelectedBg"
+                                    CornerRadius="2"
+                                    Margin="-11,-7"
+                                    Background="#30B84CE0"
+                                    Opacity="0"
+                                    IsHitTestVisible="False"/>
+                            <Border x:Name="SelectedEdge"
+                                    Width="2.5"
+                                    HorizontalAlignment="Left"
+                                    Margin="-11,-7,0,-7"
+                                    Background="{StaticResource KeyPointHoverBrush}"
+                                    Opacity="0"
+                                    IsHitTestVisible="False"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="true">
-                            <Setter TargetName="Border" Property="Background" Value="{StaticResource MediumGreyBrush}"/>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.09"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="HoverBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.11"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="false">
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="SelectedBg" Property="Opacity" Value="1"/>
+                            <Setter TargetName="SelectedEdge" Property="Opacity" Value="1"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{StaticResource MediumGreyBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -399,59 +1415,136 @@
         </Setter>
     </Style>
 
-    <!-- https://sa.ndeep.me/post/apple-style-scrollbar-in-wpf/-->
-    <!--Scrollbar Thumbs-->
-    <Style x:Key="ScrollThumbs" TargetType="{x:Type Thumb}">
+    <!-- RSI Slim Aerospace Telemetry ProgressBar -->
+    <Style TargetType="{x:Type ProgressBar}">
+        <Setter Property="Height" Value="7"/>
+        <Setter Property="Background" Value="#CC0A1017"/>
+        <Setter Property="Foreground" Value="{StaticResource KeyPointBrush}"/>
+        <Setter Property="BorderBrush" Value="#24DCE8F5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="{x:Type Thumb}">
-                    <Grid x:Name="Grid">
-                        <Rectangle HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" Fill="Transparent" />
-                        <Border x:Name="Rectangle1" CornerRadius="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Width="Auto" Height="Auto" Background="{TemplateBinding Background}" />
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                        <Border x:Name="PART_Track"
+                                CornerRadius="2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"/>
+                        <Grid ClipToBounds="True" Margin="1">
+                            <Border x:Name="PART_Indicator"
+                                    HorizontalAlignment="Left"
+                                    CornerRadius="1.5">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                        <GradientStop Color="#8B2BB0" Offset="0"/>
+                                        <GradientStop Color="#B84CE0" Offset="0.65"/>
+                                        <GradientStop Color="#E6A8FF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <!-- Indeterminate Telemetry Scanner Beam -->
+                            <Border x:Name="IndeterminateBar"
+                                    Width="160"
+                                    HorizontalAlignment="Left"
+                                    CornerRadius="1.5"
+                                    Opacity="0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                        <GradientStop Color="#00B84CE0" Offset="0"/>
+                                        <GradientStop Color="#EEB84CE0" Offset="0.45"/>
+                                        <GradientStop Color="#FFE6A8FF" Offset="0.72"/>
+                                        <GradientStop Color="#00E6A8FF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.RenderTransform>
+                                    <TranslateTransform X="-160"/>
+                                </Border.RenderTransform>
+                            </Border>
+                        </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="Tag" Value="Horizontal">
-                            <Setter TargetName="Rectangle1" Property="Width" Value="Auto" />
-                            <Setter TargetName="Rectangle1" Property="Height" Value="7" />
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="IndeterminateBar" Property="Opacity" Value="1"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="IndeterminateStoryboard">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="IndeterminateBar"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         From="-160"
+                                                         To="660"
+                                                         Duration="0:0:1.25"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="IndeterminateStoryboard"/>
+                            </Trigger.ExitActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-    <!--ScrollBars-->
+
+    <!-- Ultra-Slim RSI Precision ScrollBar -->
+    <Style x:Key="ScrollThumbs" TargetType="{x:Type Thumb}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Grid x:Name="Grid" Background="Transparent">
+                        <Border x:Name="Pill"
+                                CornerRadius="2"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                Margin="1,2"
+                                Background="{TemplateBinding Background}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Horizontal">
+                            <Setter TargetName="Pill" Property="Height" Value="5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="{x:Type ScrollBar}" TargetType="{x:Type ScrollBar}">
-        <Setter Property="Stylus.IsFlicksEnabled" Value="false" />
-        <Setter Property="Foreground" Value="{StaticResource MediumGreyBrush}" />
-        <Setter Property="Background" Value="{StaticResource HeavyGreyBrush}" />
-        <Setter Property="Width" Value="8" />
+        <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
+        <Setter Property="Foreground" Value="#3ADCE8F5" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="7" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ScrollBar}">
-                    <Grid x:Name="GridRoot" Width="8" Background="{TemplateBinding Background}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="0.00001*" />
-                        </Grid.RowDefinitions>
-                        <Track x:Name="PART_Track" Grid.Row="0" IsDirectionReversed="true" Focusable="false">
+                    <Grid x:Name="GridRoot" Width="7" Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
                             <Track.Thumb>
-                                <Thumb x:Name="Thumb" Background="{TemplateBinding Foreground}" Style="{DynamicResource ScrollThumbs}" />
+                                <Thumb x:Name="Thumb"
+                                       Background="#3ADCE8F5"
+                                       Style="{StaticResource ScrollThumbs}"
+                                       Cursor="Hand"/>
                             </Track.Thumb>
                             <Track.IncreaseRepeatButton>
-                                <RepeatButton x:Name="PageUp" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="false" />
+                                <RepeatButton x:Name="PageUp" Style="{x:Null}" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
                             </Track.IncreaseRepeatButton>
                             <Track.DecreaseRepeatButton>
-                                <RepeatButton x:Name="PageDown" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="false" />
+                                <RepeatButton x:Name="PageDown" Style="{x:Null}" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
                             </Track.DecreaseRepeatButton>
                         </Track>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger SourceName="Thumb" Property="IsMouseOver" Value="true">
-                            <Setter Value="{DynamicResource ButtonSelectBrush}" TargetName="Thumb" Property="Background" />
+                        <Trigger SourceName="Thumb" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Thumb" Property="Background" Value="#99B84CE0" />
                         </Trigger>
-                        <Trigger SourceName="Thumb" Property="IsDragging" Value="true">
-                            <Setter Value="{DynamicResource DarkBrush}" TargetName="Thumb" Property="Background" />
+                        <Trigger SourceName="Thumb" Property="IsDragging" Value="True">
+                            <Setter TargetName="Thumb" Property="Background" Value="#EED26AF5" />
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="false">
+                        <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Thumb" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="Orientation" Value="Horizontal">
@@ -466,7 +1559,7 @@
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="Width" Value="Auto" />
-                            <Setter Property="Height" Value="Auto" />
+                            <Setter Property="Height" Value="7" />
                             <Setter TargetName="Thumb" Property="Tag" Value="Horizontal" />
                             <Setter TargetName="PageDown" Property="Command" Value="ScrollBar.PageLeftCommand" />
                             <Setter TargetName="PageUp" Property="Command" Value="ScrollBar.PageRightCommand" />
@@ -477,93 +1570,102 @@
         </Setter>
     </Style>
 
-    <!--FlowDocumentScrollViewer-->
+    <!-- FlowDocumentScrollViewer / Markdig Markdown Styles -->
     <Style TargetType="{x:Type FlowDocument}" x:Key="{x:Static markdig:Styles.DocumentStyleKey}">
         <Setter Property="FontFamily" Value="{StaticResource SCDream3}" />
         <Setter Property="TextAlignment" Value="Left" />
-        <Setter Property="Foreground" Value="#FF848D91" />
+        <Setter Property="Foreground" Value="#BDCCD9" />
+        <Setter Property="PagePadding" Value="4,6,8,12"/>
     </Style>
     <Style TargetType="{x:Type Paragraph}">
-        <Setter Property="Margin" Value="0,5,0,5" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Margin" Value="0,6,0,6" />
+        <Setter Property="FontSize" Value="14.5" />
+        <Setter Property="LineHeight" Value="22.5"/>
     </Style>
     <Style TargetType="{x:Type List}">
-        <Setter Property="Margin" Value="10,0,0,0" />
+        <Setter Property="Margin" Value="8,2,0,6" />
         <Setter Property="Padding" Value="16,0,0,0" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.CodeBlockStyleKey}">
-        <Setter Property="Background" Value="#22FFFFFF" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
-        <Setter Property="Padding" Value="10,0,10,0" />
+        <Setter Property="Background" Value="#55080D14" />
+        <Setter Property="Foreground" Value="#EAF1F8" />
+        <Setter Property="Padding" Value="10,6,10,6" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream3}" />
     </Style>
     <Style TargetType="{x:Type Run}" x:Key="{x:Static markdig:Styles.CodeStyleKey}">
-        <Setter Property="Background" Value="#22FFFFFF" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="Background" Value="#55080D14" />
+        <Setter Property="Foreground" Value="#EAF1F8" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream3}" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading1StyleKey}">
-        <Setter Property="FontSize" Value="32" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream9}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,18,0,6" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading2StyleKey}">
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream9}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,16,0,6" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading3StyleKey}">
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="FontSize" Value="17.5" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream5}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,14,0,4" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading4StyleKey}">
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="Foreground" Value="#ff000000" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="FontSize" Value="15.5" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream5}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,12,0,4" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading5StyleKey}">
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream5}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,10,0,4" />
     </Style>
     <Style TargetType="{x:Type Paragraph}" x:Key="{x:Static markdig:Styles.Heading6StyleKey}">
         <Setter Property="FontSize" Value="13.5" />
-        <Setter Property="Foreground" Value="#FFFFFFFF" />
+        <Setter Property="Foreground" Value="#F5F8FC" />
         <Setter Property="FontFamily" Value="{StaticResource SCDream3}" />
-        <Setter Property="Margin" Value="0,20,0,5" />
+        <Setter Property="Margin" Value="0,10,0,4" />
     </Style>
     <Style TargetType="{x:Type Hyperlink}" x:Key="{x:Static markdig:Styles.HyperlinkStyleKey}">
-        <Setter Property="Foreground" Value="#FF0068FF" />
-        <Setter Property="FontFamily" Value="{StaticResource SCDream3}" />
+        <Setter Property="Foreground" Value="#D982FA" />
+        <Setter Property="FontFamily" Value="{StaticResource SCDream5}" />
         <Setter Property="TextDecorations" Value="None"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#EFC2FF"/>
+                <Setter Property="TextDecorations" Value="Underline"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="{x:Type Image}" x:Key="{x:Static markdig:Styles.ImageStyleKey}">
         <Setter Property="MaxHeight" Value="{Binding RelativeSource={RelativeSource Self}, Path=Source.(BitmapSource.PixelHeight)}" />
         <Setter Property="MaxWidth" Value="{Binding RelativeSource={RelativeSource Self}, Path=Source.(BitmapSource.PixelWidth)}" />
-        <Setter Property="Margin" Value="0,20,0,20" />
+        <Setter Property="Margin" Value="0,16,0,16" />
     </Style>
     <Style TargetType="{x:Type Section}" x:Key="{x:Static markdig:Styles.QuoteBlockStyleKey}">
-        <Setter Property="BorderBrush" Value="#FFFFFFFF" />
-        <Setter Property="BorderThickness" Value="4,0,0,0" />
-        <Setter Property="Foreground" Value="#FF848D91" />
-        <Setter Property="Padding" Value="16,0,0,0" />
-        <Setter Property="Margin" Value="0,20,0,20" />
+        <Setter Property="BorderBrush" Value="{StaticResource KeyPointBrush}" />
+        <Setter Property="BorderThickness" Value="2.5,0,0,0" />
+        <Setter Property="Foreground" Value="#9AB0C4" />
+        <Setter Property="Padding" Value="14,2,0,2" />
+        <Setter Property="Margin" Value="0,14,0,14" />
     </Style>
     <Style TargetType="{x:Type Table}" x:Key="{x:Static markdig:Styles.TableStyleKey}">
-        <Setter Property="BorderBrush" Value="#FFFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#33DCE8F5"/>
         <Setter Property="BorderThickness" Value="0,0,1,1"/>
         <Setter Property="CellSpacing" Value="0"/>
     </Style>
     <Style TargetType="{x:Type TableCell}" x:Key="{x:Static markdig:Styles.TableCellStyleKey}">
-        <Setter Property="BorderBrush" Value="#FFFFFFFF"/>
+        <Setter Property="BorderBrush" Value="#33DCE8F5"/>
         <Setter Property="BorderThickness" Value="1,1,0,0"/>
+        <Setter Property="Padding" Value="6,4"/>
     </Style>
     <Style TargetType="{x:Type TableRow}" x:Key="{x:Static markdig:Styles.TableHeaderStyleKey}">
         <Setter Property="FontWeight" Value="Bold"/>
@@ -573,8 +1675,8 @@
     </Style>
     <Style TargetType="{x:Type Line}" x:Key="{x:Static markdig:Styles.ThematicBreakStyleKey}">
         <Setter Property="Stretch" Value="Fill" />
-        <Setter Property="Stroke" Value="#FFFFFFFF" />
-        <Setter Property="Margin" Value="0,20,0,20" />
+        <Setter Property="Stroke" Value="#2ADCE8F5" />
+        <Setter Property="Margin" Value="0,16,0,16" />
     </Style>
     <Style TargetType="{x:Type Span}" x:Key="{x:Static markdig:Styles.SubscriptStyleKey}">
         <Setter Property="Typography.Variants" Value="Subscript" />
@@ -589,7 +1691,7 @@
         <Setter Property="TextBlock.TextDecorations" Value="Underline" />
     </Style>
     <Style TargetType="{x:Type Span}" x:Key="{x:Static markdig:Styles.MarkedStyleKey}">
-        <Setter Property="Background" Value="Yellow" />
+        <Setter Property="Background" Value="#55B84CE0" />
     </Style>
 
 </ResourceDictionary>

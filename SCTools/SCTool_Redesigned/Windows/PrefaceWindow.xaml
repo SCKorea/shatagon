@@ -1,20 +1,51 @@
-<Window x:Class="SCTool_Redesigned.Windows.PrefaceWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:SCTool_Redesigned.Windows"
-        xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
-        mc:Ignorable="d"
-        Title="{x:Static lang:Resources.UI_Title_ProgramTitle}" Height="180" Width="360" Margin="2,0" Background="{DynamicResource BackgroundBrush}" ResizeMode="NoResize" Topmost="True" WindowStartupLocation="CenterScreen" WindowStyle="SingleBorderWindow">
-    <Window.Effect>
-        <DropShadowEffect/>
-    </Window.Effect>
-    <Grid Background="{DynamicResource BackgroundBrush}">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
-        </Grid.ColumnDefinitions>
-
-    </Grid>
-
-</Window>
+<ui:FluentWindow x:Class="SCTool_Redesigned.Windows.PrefaceWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:SCTool_Redesigned.Windows"
+                 xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
+                 mc:Ignorable="d"
+                 Title="{x:Static lang:Resources.UI_Title_ProgramTitle}"
+                 Height="204"
+                 Width="380"
+                 Background="{DynamicResource BackgroundBrush}"
+                 ResizeMode="NoResize"
+                 Topmost="True"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round">
+    <Border BorderThickness="1" BorderBrush="#26DCE8F5">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#121B27" Offset="0"/>
+                <GradientStop Color="#0B1017" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="34"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border VerticalAlignment="Top"
+                    Height="2"
+                    Background="{StaticResource KeyPointBrush}"
+                    Panel.ZIndex="20"
+                    IsHitTestVisible="False"/>
+            <ui:TitleBar Grid.Row="0"
+                         Height="34"
+                         ShowMaximize="False"
+                         CanMaximize="False"
+                         ShowMinimize="False"
+                         ShowClose="True"
+                         ButtonsForeground="White"
+                         Panel.ZIndex="10"/>
+            <Frame x:Name="ContentFrame"
+                   Grid.Row="1"
+                   Background="{x:Null}"
+                   NavigationUIVisibility="Hidden"/>
+        </Grid>
+    </Border>
+</ui:FluentWindow>

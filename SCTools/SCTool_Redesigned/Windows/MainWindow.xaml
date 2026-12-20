@@ -1,58 +1,295 @@
-<Window x:Name="MainWindowObj" x:Class="SCTool_Redesigned.Windows.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:SCTool_Redesigned"
-        xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
-        mc:Ignorable="d" Height="520" Width="960" Title="{x:Static lang:Resources.UI_Title_ProgramTitle}" IsTabStop="False" ScrollViewer.VerticalScrollBarVisibility="Disabled" WindowStartupLocation="CenterScreen" Closed="Quit" Background="{DynamicResource BackgroundBrush}" ResizeMode="NoResize" WindowStyle="None">
+<ui:FluentWindow x:Name="MainWindowObj"
+                 x:Class="SCTool_Redesigned.Windows.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:local="clr-namespace:SCTool_Redesigned"
+                 xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
+                 mc:Ignorable="d"
+                 Height="520"
+                 Width="960"
+                 Title="{x:Static lang:Resources.UI_Title_ProgramTitle}"
+                 IsTabStop="False"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 WindowStartupLocation="CenterScreen"
+                 Closed="Quit"
+                 Background="{DynamicResource BackgroundBrush}"
+                 ResizeMode="NoResize"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round">
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="40"/>
-            <RowDefinition Height="9*"/>
-            <RowDefinition Height="1*"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1*"/>
-            <ColumnDefinition Width="1*"/>
-        </Grid.ColumnDefinitions>
-        <Rectangle Name="Titlebar" VerticalAlignment="Top" MouseLeftButtonDown="Border_MouseLeftDown" Height="{Binding ActualHeight, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Grid}}}" Grid.ColumnSpan="2" Fill="Transparent" Panel.ZIndex="100"/>
+        <!-- Smooth Crossfading Background Layers (BG0 wizard / BG1 main hub) -->
+        <Border x:Name="SubBgLayer" Panel.ZIndex="0" IsHitTestVisible="False"/>
+        <Border x:Name="MainBgLayer" Panel.ZIndex="1" IsHitTestVisible="False" Opacity="1"/>
 
-        <Button Name="Close" Content="╳" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0" Grid.Column="1" Click="Quit"
-                Style="{StaticResource CloseBtnStyle}" Background="Transparent" BorderBrush="Transparent" FontWeight="Bold" Panel.ZIndex="100"/>
+        <!-- Subtle Deep Space Vignette Scrim -->
+        <Border Panel.ZIndex="2" IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#58080D14" Offset="0"/>
+                    <GradientStop Color="#1C0A111A" Offset="0.45"/>
+                    <GradientStop Color="#6A080D14" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
 
-        <Canvas Name="logoCanvas" Grid.Column="0" Grid.Row="1" HorizontalAlignment="center" Height="120" Margin="0,0,0,160" VerticalAlignment="Center" Width="180">
-            <Image Source="/Resources/logo.png" Width="{Binding Path=ActualWidth, ElementName=logoCanvas}" Height="{Binding Path=ActualHeight, ElementName=logoCanvas}" Stretch="Uniform"/>
-        </Canvas>
-        <Label Name="logotitle"  HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0"
-                   Content="{x:Static lang:Resources.UI_Title_ProgramTitle}"  Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}" FontSize="28" HorizontalContentAlignment="Center" Grid.Row="1" Visibility="Visible"/>
+        <!-- Crisp 1px RSI Window Hairline Frame -->
+        <Border Panel.ZIndex="200" BorderThickness="1" BorderBrush="#22DCE8F5" IsHitTestVisible="False"/>
 
-        <Frame x:Name="frame_all"   NavigationUIVisibility="Hidden" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"/>
-        <Frame x:Name="frame_left"  NavigationUIVisibility="Hidden" Grid.Column="0" Grid.Row="1" Grid.RowSpan="2"/>
-        <Frame x:Name="frame_right" NavigationUIVisibility="Hidden" Grid.Column="1" Grid.RowSpan="3"/>
+        <!-- Main Content Grid -->
+        <Grid Panel.ZIndex="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="9*"/>
+                <RowDefinition Height="56"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
 
-        <TextBlock x:Name="PrevBtn" Height="30" Margin="15,0,0,10" TextWrapping="Wrap" Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Width="80" HorizontalAlignment="Left" Cursor="Hand"
-                   Text="{x:Static lang:Resources.UI_Button_Previous}" FontWeight="Bold" Foreground="{StaticResource TextBrush}" FontSize="21" PreviewMouseDown="PrevBtn_PreviewMouseDown" Visibility="Hidden" />
-        <TextBlock x:Name="NextBtn" Height="30" Margin="0,0,15,10" TextWrapping="Wrap" Grid.Column="1" Grid.Row="2" VerticalAlignment="Center" Width="80" HorizontalAlignment="Right" Cursor="Hand"
-                   Text="{x:Static lang:Resources.UI_Button_Next}" FontWeight="Bold" Foreground="{StaticResource KeyPointBrush}" FontSize="21" TextAlignment="Right" PreviewMouseDown="NextBtn_PreviewMouseDown" Visibility="Hidden"/>
+            <!-- Modern WPF-UI TitleBar (Draggable, Minimize + Close Hover Reactions) -->
+            <ui:TitleBar x:Name="AppTitleBar"
+                         Grid.Row="0"
+                         Grid.ColumnSpan="2"
+                         Height="40"
+                         ShowMaximize="False"
+                         CanMaximize="False"
+                         ShowMinimize="True"
+                         ShowClose="True"
+                         ButtonsForeground="White"
+                         Panel.ZIndex="100"/>
 
-        <Button x:Name="InstallBtn"    Content="{x:Static lang:Resources.UI_Button_InstallLocalization}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" Height="45" Width="240" Margin="0,120,0,0" VerticalAlignment="Center" FontSize="22" Visibility="Visible" Style="{StaticResource keyPointBtnStyle}"  Click="InstallBtn_Click" VerticalContentAlignment="Center"/>
-        <Button x:Name="UninstallBtn"  Content="{x:Static lang:Resources.UI_Button_RemoveLocalization}"  Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" Height="30" Width="180" Margin="0,205,0,0" VerticalAlignment="Center" FontSize="14" Visibility="Hidden" Click="UninstallBtn_Click" />
-        <Button x:Name="VariantBtn" Content="{x:Static lang:Resources.UI_Button_ChangeVariant}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" Height="30" Width="180" Margin="0,270,0,0" VerticalAlignment="Center" FontSize="14" Visibility="Hidden" Click="VariantBtn_Click" />
-        <Button x:Name="DisableBtn"    Content="{x:Static lang:Resources.UI_Button_DisableLocalization}" Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" Height="30" Width="180" Margin="0,270,0,0" VerticalAlignment="Center" FontSize="14" Visibility="Hidden" Click="DisableBtn_Click"/>
+            <!-- RSI Segmented Telemetry Stepper (Visible in Phases 4..9) -->
+            <Border x:Name="StepIndicatorHost"
+                    Grid.Row="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    CornerRadius="2"
+                    Padding="10,6"
+                    Background="#9A0B111A"
+                    BorderThickness="1"
+                    BorderBrush="#22DCE8F5"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False"
+                    Panel.ZIndex="101">
+                <StackPanel x:Name="StepDotsPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
+            </Border>
 
-        <Image x:Name="Community_link1" Source="/Resources/Discord-Logo3.png" Height="25" Width="25" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" Margin="0,0,40,10" VerticalAlignment="Bottom" PreviewMouseLeftButtonUp="Open_Community_1"  Visibility="Hidden" Style="{StaticResource CommunityStyle}"/>
-        <Image x:Name="Community_link2" Source="/Resources/Ncafe-Logo3.png"   Height="25"  Width="25" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" Margin="40,0,0,10" VerticalAlignment="Bottom" PreviewMouseLeftButtonUp="Open_Community_2" Visibility="Hidden" Style="{StaticResource CommunityStyle}"/>
+            <!-- Brand Logo & Title (Exact Familiar Placement) -->
+            <Canvas x:Name="logoCanvas"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    Height="120"
+                    Margin="0,0,0,160"
+                    VerticalAlignment="Center"
+                    Width="180"
+                    IsHitTestVisible="False">
+                <Canvas.Effect>
+                    <DropShadowEffect BlurRadius="14" Direction="270" Color="Black" Opacity="0.45" ShadowDepth="3"/>
+                </Canvas.Effect>
+                <Image Source="/Resources/logo.png"
+                       Width="{Binding Path=ActualWidth, ElementName=logoCanvas}"
+                       Height="{Binding Path=ActualHeight, ElementName=logoCanvas}"
+                       Stretch="Uniform"/>
+            </Canvas>
 
-        <TextBlock x:Name="Menu_patchnote" Grid.Row="2" Grid.Column="0" Margin="0,0,200,0" Width="100" Visibility="Hidden" Style="{StaticResource menuTabStyle}"
-            Text="{x:Static lang:Resources.UI_Tab_Main_ReleaseNote}" FontSize="16" FontWeight="DemiBold" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}"  VerticalAlignment="Center" TextAlignment="Center" PreviewMouseLeftButtonDown="Menu_patchnote_PreviewMouseLeftButtonDown"
-                   />
-        <TextBlock x:Name="Menu_qna" Grid.Row="2" Grid.Column="0" Margin="0,0" Width="100" Visibility="Hidden" Style="{StaticResource menuTabStyle}"
-            Text="{x:Static lang:Resources.UI_Tab_Main_Qna}" FontSize="16" FontWeight="DemiBold" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}" VerticalAlignment="Center" TextAlignment="Center" PreviewMouseLeftButtonDown="Menu_qna_PreviewMouseLeftButtonDown"
-                   />
-        <TextBlock x:Name="Menu_credit" Grid.Row="2" Grid.Column="0" Margin="200,0,0,0" Width="100" Visibility="Hidden" Style="{StaticResource menuTabStyle}"
-            Text="{x:Static lang:Resources.UI_Tab_Main_Credit}" FontSize="16" FontWeight="DemiBold" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource SCDream5}" VerticalAlignment="Center" TextAlignment="Center" PreviewMouseLeftButtonDown="Menu_credit_PreviewMouseLeftButtonDown"
-                   />
+            <Label x:Name="logotitle"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Margin="0"
+                   Content="{x:Static lang:Resources.UI_Title_ProgramTitle}"
+                   Foreground="{StaticResource TextBrush}"
+                   FontFamily="{StaticResource SCDream5}"
+                   FontSize="28"
+                   HorizontalContentAlignment="Center"
+                   Grid.Row="1"
+                   Visibility="Visible"
+                   IsHitTestVisible="False">
+                <Label.Effect>
+                    <DropShadowEffect BlurRadius="10" Direction="270" Color="Black" Opacity="0.55" ShadowDepth="2"/>
+                </Label.Effect>
+            </Label>
+
+            <!-- Page Frames (Only the active frame is visible & hit-testable) -->
+            <Frame x:Name="frame_left"  NavigationUIVisibility="Hidden" Background="{x:Null}" Visibility="Collapsed" IsHitTestVisible="False" Grid.Column="0" Grid.Row="1" Grid.RowSpan="2"/>
+            <Frame x:Name="frame_right" NavigationUIVisibility="Hidden" Background="{x:Null}" Visibility="Collapsed" IsHitTestVisible="False" Grid.Column="1" Grid.RowSpan="3"/>
+            <Frame x:Name="frame_all"   NavigationUIVisibility="Hidden" Background="{x:Null}" Visibility="Collapsed" IsHitTestVisible="False" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"/>
+
+            <!-- Tactile Wizard Navigation Buttons (Upgraded from TextBlock to Button) -->
+            <Button x:Name="PrevBtn"
+                    Grid.Column="0"
+                    Grid.Row="2"
+                    Margin="18,0,0,8"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource NavPrevBtnStyle}"
+                    Content="{x:Static lang:Resources.UI_Button_Previous}"
+                    Click="PrevBtn_Click"
+                    Visibility="Hidden"/>
+
+            <Button x:Name="NextBtn"
+                    Grid.Column="1"
+                    Grid.Row="2"
+                    Margin="0,0,18,8"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource NavNextBtnStyle}"
+                    Content="{x:Static lang:Resources.UI_Button_Next}"
+                    Click="NextBtn_Click"
+                    Visibility="Hidden"/>
+
+            <!-- Hub Action Buttons (Same Positions, Tactile Reactions) -->
+            <Button x:Name="InstallBtn"
+                    Content="{x:Static lang:Resources.UI_Button_InstallLocalization}"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    Height="46"
+                    Width="244"
+                    Margin="0,120,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="20"
+                    Visibility="Visible"
+                    Style="{StaticResource keyPointBtnStyle}"
+                    Click="InstallBtn_Click"
+                    VerticalContentAlignment="Center"/>
+
+            <Button x:Name="UninstallBtn"
+                    Content="{x:Static lang:Resources.UI_Button_RemoveLocalization}"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    Height="34"
+                    Width="184"
+                    Margin="0,208,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Visibility="Hidden"
+                    Click="UninstallBtn_Click"/>
+
+            <Button x:Name="VariantBtn"
+                    Content="{x:Static lang:Resources.UI_Button_ChangeVariant}"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    Height="34"
+                    Width="184"
+                    Margin="0,286,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Visibility="Hidden"
+                    Click="VariantBtn_Click"/>
+
+            <Button x:Name="DisableBtn"
+                    Content="{x:Static lang:Resources.UI_Button_DisableLocalization}"
+                    Grid.Column="0"
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    Height="34"
+                    Width="184"
+                    Margin="0,286,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    Visibility="Hidden"
+                    Click="DisableBtn_Click"/>
+
+            <!-- Community Icon Buttons -->
+            <StackPanel x:Name="CommunityPanel"
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,0,8"
+                        Visibility="Hidden">
+                <Button x:Name="CommunityBtn1"
+                        Style="{StaticResource CommunityIconBtnStyle}"
+                        Margin="0,0,10,0"
+                        Click="Open_Community_1">
+                    <Image x:Name="Community_link1"
+                           Source="/Resources/Discord-Logo3.png"
+                           Height="20"
+                           Width="20"
+                           Style="{StaticResource CommunityStyle}"/>
+                </Button>
+                <Button x:Name="CommunityBtn2"
+                        Style="{StaticResource CommunityIconBtnStyle}"
+                        Click="Open_Community_2">
+                    <Image x:Name="Community_link2"
+                           Source="/Resources/Ncafe-Logo3.png"
+                           Height="20"
+                           Width="20"
+                           Style="{StaticResource CommunityStyle}"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Main Hub Bottom Tabs with Sliding Active Purple Indicator -->
+            <Grid x:Name="MenuTabsContainer"
+                  Grid.Row="2"
+                  Grid.Column="0"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Width="324"
+                  Height="42"
+                  Visibility="Hidden">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="108"/>
+                    <ColumnDefinition Width="108"/>
+                    <ColumnDefinition Width="108"/>
+                </Grid.ColumnDefinitions>
+
+                <RadioButton x:Name="Menu_patchnote"
+                             Grid.Column="0"
+                             GroupName="MainHubTabs"
+                             Style="{StaticResource MenuTabRadioStyle}"
+                             Content="{x:Static lang:Resources.UI_Tab_Main_ReleaseNote}"
+                             Click="Menu_patchnote_Click"/>
+
+                <RadioButton x:Name="Menu_qna"
+                             Grid.Column="1"
+                             GroupName="MainHubTabs"
+                             Style="{StaticResource MenuTabRadioStyle}"
+                             Content="{x:Static lang:Resources.UI_Tab_Main_Qna}"
+                             Click="Menu_qna_Click"/>
+
+                <RadioButton x:Name="Menu_credit"
+                             Grid.Column="2"
+                             GroupName="MainHubTabs"
+                             Style="{StaticResource MenuTabRadioStyle}"
+                             Content="{x:Static lang:Resources.UI_Tab_Main_Credit}"
+                             Click="Menu_credit_Click"/>
+
+                <!-- Subtle Bottom Rail Hairline -->
+                <Border Grid.ColumnSpan="3"
+                        VerticalAlignment="Bottom"
+                        Height="1"
+                        Margin="6,0,6,2"
+                        Background="#1EDCE8F5"
+                        IsHitTestVisible="False"/>
+
+                <!-- Gliding Laser-Slim Active Tab Underline -->
+                <Border x:Name="TabIndicator"
+                        Grid.ColumnSpan="3"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Height="2"
+                        Width="68"
+                        CornerRadius="1"
+                        Margin="0,0,0,2"
+                        Background="{StaticResource KeyPointHighlightBrush}"
+                        IsHitTestVisible="False">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="#B84CE0" Opacity="0.95"/>
+                    </Border.Effect>
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
-</Window>
+</ui:FluentWindow>

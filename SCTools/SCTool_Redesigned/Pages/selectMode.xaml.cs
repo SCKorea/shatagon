@@ -67,7 +67,12 @@ namespace SCTool_Redesigned.Pages
             App.Logger.Info($"Selected {selected} folder");
         }
 
-        private void RefreshBtn_Click(object sender, RoutedEventArgs e) => UpdateInstalledGameMode(_isPatchInstalled);
+        private void RefreshBtn_Click(object sender, RoutedEventArgs e)
+        {
+            UiMotion.SpinOnce(RefreshIcon);
+            UpdateInstalledGameMode(_isPatchInstalled);
+            UiMotion.AnimateFadeIn(ChannelSelectListBox, 180, 6);
+        }
 
         private void UpdateInstalledGameMode(bool onlyPatchInstalled)
         {

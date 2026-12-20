@@ -151,9 +151,9 @@ namespace SCTool_Redesigned.Pages
                 _dialog.ProgBar.IsIndeterminate = total <= 0;
                 if (total > 0)
                 {
-                    _dialog.ProgBar.Value = downloaded * _dialog.ProgBar.Maximum / total;
+                    UiMotion.AnimateProgress(_dialog.ProgBar, downloaded * _dialog.ProgBar.Maximum / total, 140);
                     var contentSizeMBytes = (float)total / (1024 * 1024);
-                    _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB/{contentSizeMBytes:0.00} MB";
+                    _dialog.DescText.Content = $"{downloadSizeMBytes:0.00} MB / {contentSizeMBytes:0.00} MB";
                 }
                 else
                 {

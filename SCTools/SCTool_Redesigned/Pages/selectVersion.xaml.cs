@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using SCTool_Redesigned.Update;
@@ -10,22 +11,52 @@ namespace SCTool_Redesigned.Pages
     /// </summary>
     public partial class selectVersion : Page
     {
+        private bool _isLoading;
+
         public selectVersion()
         {
             App.Logger.Info("Opens the game localization version selection window.");
 
             InitializeComponent();
-            //VersionSelectListBox.ItemsSource = RepositoryManager.GetReleaseVersions();
-            VersionSelectListBox.ItemsSource = RepositoryManager.GetInfos(false);
-            VersionSelectListBox.SelectedIndex = 0;
+            Loaded += async (_, _) => await LoadVersionsAsync(animateSpin: false);
         }
 
-        private void RefreshBtn_Click(object sender, RoutedEventArgs e)
+        private async void RefreshBtn_Click(object sender, RoutedEventArgs e)
         {
-            VersionSelectListBox.ItemsSource = RepositoryManager.GetInfos(false);
-            VersionSelectListBox.SelectedIndex = 0;
+            await LoadVersionsAsync(animateSpin: true);
         }
 
+        private async Task LoadVersionsAsync(bool animateSpin)
+        {
+            if (_isLoading)
+                return;
+
+            _isLoading = true;
+            RefreshBtn.IsEnabled = false;
+            VersionSelectListBox.IsEnabled = false;
+            LoadingPanel.Visibility = Visibility.Visible;
+
+            if (animateSpin)
+                UiMotion.SpinOnce(RefreshIcon);
+
+            try
+            {
+                var infos = await Task.Run(() => RepositoryManager.GetInfos(false).ToList());
+                VersionSelectListBox.ItemsSource = infos;
+                if (infos.Count > 0)
+                {
+                    VersionSelectListBox.SelectedIndex = 0;
+                    UiMotion.PulseConfirm(VersionSelectListBox);
+                }
+            }
+            finally
+            {
+                LoadingPanel.Visibility = Visibility.Collapsed;
+                VersionSelectListBox.IsEnabled = true;
+                RefreshBtn.IsEnabled = true;
+                _isLoading = false;
+            }
+        }
 
         private void VersionSelectListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

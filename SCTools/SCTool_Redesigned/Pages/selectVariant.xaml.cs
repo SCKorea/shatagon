@@ -52,6 +52,7 @@ namespace SCTool_Redesigned.Pages
             FeatureItems.ItemsSource = null;
             NoticeText.Text = "";
             StatusText.Text = Text("UI_Desc_FeatureLoading");
+            LoadingRing.Visibility = Visibility.Visible;
             RetryBtn.Visibility = Visibility.Collapsed;
             MainWindow.UI.SetFeatureSelectionAvailable(false);
             try
@@ -70,7 +71,9 @@ namespace SCTool_Redesigned.Pages
                     foreach (var option in release.Catalog.Options)
                         _rows.Add(new FeatureRow(option, RepositoryManager.TargetFeatures.Contains(option.Id, StringComparer.Ordinal)));
                 }
+                LoadingRing.Visibility = Visibility.Collapsed;
                 FeatureItems.ItemsSource = _rows;
+                UiMotion.AnimateFadeIn(FeatureItems, 200, 8);
                 StatusText.Text = release.Format == LocalizationReleaseFormat.Features ? Text("UI_Desc_FeatureBaseOnly") : "";
                 _ready = true;
                 MainWindow.UI.SetFeatureSelectionAvailable(RepositoryManager.FeatureSelectionReady);
@@ -80,6 +83,7 @@ namespace SCTool_Redesigned.Pages
             {
                 if (request != _requestNumber || !IsLoaded || token.IsCancellationRequested) return;
                 App.Logger.Error(exception, "Unable to load the selected release's feature catalog");
+                LoadingRing.Visibility = Visibility.Collapsed;
                 StatusText.Text = Text("UI_Desc_FeatureLoadFailed");
                 RetryBtn.Visibility = Visibility.Visible;
                 MainWindow.UI.SetFeatureSelectionAvailable(false);

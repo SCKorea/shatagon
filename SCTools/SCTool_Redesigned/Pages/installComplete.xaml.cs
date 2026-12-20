@@ -14,6 +14,7 @@ namespace SCTool_Redesigned.Pages
         public installComplete(MainWindow.InstallerMode mode)
         {
             InitializeComponent();
+            Loaded += (_, _) => UiMotion.AnimateHudLockIn(SuccessBadge, PulseRing, 360);
 
             switch (mode)
             {

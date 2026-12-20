@@ -22,17 +22,21 @@ namespace SCTool_Redesigned.Pages
     public partial class mainNotes : Page
     {
         internal static mainNotes UI;
+        private int _loadGeneration;
+        private int _transitionDirection;
 
         public mainNotes(int idx)
         {
             UI = this;
 
             InitializeComponent();
-            set_note(idx);
+            LoadingText.Text = Properties.Resources.UI_Desc_BringingMarkdown.Replace("**", "").Trim();
+            set_note(idx, 0);
         }
 
-        public void set_note(int idx)
+        public void set_note(int idx, int direction = 0)
         {
+            _transitionDirection = direction;
 
             switch (idx)
             {
@@ -41,13 +45,13 @@ namespace SCTool_Redesigned.Pages
                     break;
 
                 case 1: //qna
-
                     ShowMarkdownDocument("QNA.md");
                     break;
-                case 2: //credit
 
+                case 2: //credit
                     ShowMarkdownDocument("CREDIT.md");
                     break;
+
                 default:
                     throw new ArgumentException("invalid note index " + idx.ToString());
             }
@@ -55,15 +59,23 @@ namespace SCTool_Redesigned.Pages
 
         private void OpenHyperlink(object sender, ExecutedRoutedEventArgs e)
         {
-            var link = e.Parameter.ToString();
-            if (!link.StartsWith("http://") && !link.StartsWith("https://"))
+            var link = e.Parameter?.ToString();
+            if (string.IsNullOrWhiteSpace(link))
+                return;
+
+            if (!link.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !link.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
                 link = "https://" + link;
             }
 
             try
             {
-                Process.Start(link);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = link,
+                    UseShellExecute = true
+                });
             }
             catch (Exception ex)
             {
@@ -73,55 +85,88 @@ namespace SCTool_Redesigned.Pages
 
         private void ShowReleasesNote()
         {
-            ShowFlowDocument("releases", RepositoryManager.GetReleaseNote(true));
-        }
-
-        private Dictionary<string, FlowDocument> _cache = new Dictionary<string, FlowDocument>();
-
-        private void ShowMarkdownDocument(string filename)
-        {
-            if (_cache.ContainsKey(filename))
+            int gen = ++_loadGeneration;
+            if (_cache.TryGetValue("releases", out var cached))
             {
-                UI.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
-                {
-                    NoteBlock.Document = _cache[filename];
-                }));
-
+                ApplyDocument(cached, gen);
                 return;
             }
 
-            ShowFlowDocument(filename, Properties.Resources.UI_Desc_BringingMarkdown);
-
-            Task.Run(() => ShowFlowDocument(filename, RepositoryManager.GetMarkdownDocument(filename)));
+            SetLoading(true);
+            Task.Run(() =>
+            {
+                var markdown = RepositoryManager.GetReleaseNote(true);
+                ShowFlowDocument("releases", markdown, gen);
+            });
         }
 
-        private void ShowFlowDocument(string name, string markdown)
+        private readonly Dictionary<string, FlowDocument> _cache = new();
+
+        private void ShowMarkdownDocument(string filename)
         {
-            UI.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
+            int gen = ++_loadGeneration;
+            if (_cache.TryGetValue(filename, out var cached))
             {
-                var xaml = Markdig.Wpf.Markdown.ToXaml(markdown, new MarkdownPipelineBuilder().UseSupportedExtensions().Build());
+                ApplyDocument(cached, gen);
+                return;
+            }
 
-                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(xaml)))
+            SetLoading(true);
+            Task.Run(() => ShowFlowDocument(filename, RepositoryManager.GetMarkdownDocument(filename), gen));
+        }
+
+        private void SetLoading(bool loading)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+            {
+                LoadingOverlay.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+                if (loading)
                 {
-                    using (var reader = new XamlXmlReader(stream, new MyXamlSchemaContext()))
-                    {
-                        if (System.Windows.Markup.XamlReader.Load(reader) is FlowDocument document)
-                        {
-                            if (_cache.ContainsKey(name))
-                            {
-                                _cache.Remove(name);
-                            }
-
-                            _cache.Add(name, document);
-
-                            UI.NoteBlock.Document = document;
-                        }
-                    }
+                    UiMotion.SetOpacityImmediate(NoteBlock, 0);
                 }
             }));
         }
 
+        private void AnimateNoteReveal()
+        {
+            double offsetX = _transitionDirection > 0 ? 14 : (_transitionDirection < 0 ? -14 : 0);
+            double offsetY = _transitionDirection == 0 ? 6 : 0;
+            UiMotion.AnimateFadeIn(NoteBlock, 200, offsetY: offsetY, delayMs: 0, offsetX: offsetX);
+        }
 
+        private void ApplyDocument(FlowDocument document, int generation)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+            {
+                if (generation != _loadGeneration)
+                    return;
+
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+                NoteBlock.Document = document;
+                AnimateNoteReveal();
+            }));
+        }
+
+        private void ShowFlowDocument(string name, string markdown, int generation)
+        {
+            UI.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
+            {
+                if (generation != _loadGeneration)
+                    return;
+
+                var xaml = Markdig.Wpf.Markdown.ToXaml(markdown, new MarkdownPipelineBuilder().UseSupportedExtensions().Build());
+
+                using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xaml));
+                using var reader = new XamlXmlReader(stream, new MyXamlSchemaContext());
+                if (System.Windows.Markup.XamlReader.Load(reader) is FlowDocument document)
+                {
+                    _cache[name] = document;
+                    LoadingOverlay.Visibility = Visibility.Collapsed;
+                    UI.NoteBlock.Document = document;
+                    AnimateNoteReveal();
+                }
+            }));
+        }
 
         class MyXamlSchemaContext : XamlSchemaContext
         {
@@ -129,7 +174,6 @@ namespace SCTool_Redesigned.Pages
             {
                 if (xamlNamespace.Equals("clr-namespace:Markdig.Wpf", StringComparison.Ordinal))
                 {
-                    //compatibleNamespace = $"clr-namespace:Markdig.Wpf;assembly={Assembly.GetAssembly(typeof(Markdig.Wpf.Styles)).FullName}";
                     compatibleNamespace = "";
                     return true;
                 }

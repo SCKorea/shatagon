@@ -1,29 +1,60 @@
 <Page x:Class="SCTool_Redesigned.Pages.mainNotes"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:local="clr-namespace:SCTool_Redesigned.Pages"
       xmlns:lang="clr-namespace:SCTool_Redesigned.Properties"
       xmlns:markdig="clr-namespace:Markdig.Wpf;assembly=Markdig.Wpf"
-      mc:Ignorable="d" 
+      mc:Ignorable="d"
       d:DesignHeight="480" d:DesignWidth="480"
       Title="mainNotes">
-    <Page.Background>
-        <SolidColorBrush Opacity="0.8" Color="{StaticResource BackgroundColor}"/>
-    </Page.Background>
 
     <FrameworkElement.CommandBindings>
         <CommandBinding Command="{x:Static markdig:Commands.Hyperlink}" Executed="OpenHyperlink" />
     </FrameworkElement.CommandBindings>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="30"/>
-            <RowDefinition Height="1*"/>
-        </Grid.RowDefinitions>
-        <Rectangle x:Name="Titlebar_right" Grid.Row="0"/>
-        <FlowDocumentScrollViewer x:Name="NoteBlock" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="15,20" TextOptions.TextFormattingMode="Display" IsTabStop="False" Focusable="False" Grid.Row="1"/>
-    </Grid>
+    <Border Background="#DC0C121B"
+            BorderBrush="#22DCE8F5"
+            BorderThickness="1,0,0,0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="1*"/>
+            </Grid.RowDefinitions>
 
+            <!-- Subtle Top Divider Below TitleBar -->
+            <Border Grid.Row="0"
+                    BorderBrush="#14DCE8F5"
+                    BorderThickness="0,0,0,1"
+                    IsHitTestVisible="False"/>
+
+            <Rectangle x:Name="Titlebar_right" Grid.Row="0" Fill="Transparent"/>
+
+            <FlowDocumentScrollViewer x:Name="NoteBlock"
+                                      Grid.Row="1"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Padding="18,12,14,18"
+                                      TextOptions.TextFormattingMode="Display"
+                                      IsTabStop="False"
+                                      Focusable="False"/>
+
+            <!-- Clean Centered Loading Overlay (Markdown ** stripped in code-behind) -->
+            <StackPanel x:Name="LoadingOverlay"
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <ui:ProgressRing Width="30" Height="30" IsIndeterminate="True"/>
+                <TextBlock x:Name="LoadingText"
+                           Margin="0,12,0,0"
+                           FontFamily="{StaticResource SCDream5}"
+                           FontSize="13"
+                           Foreground="{StaticResource SubTextBrush}"
+                           HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Border>
 </Page>

@@ -48,6 +48,11 @@ namespace SCTool_Redesigned
                 SaveAppSettings();
             }
             InitializeComponent();
+
+            Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
+                System.Windows.Media.Color.FromRgb(0xB8, 0x4C, 0xE0),
+                Wpf.Ui.Appearance.ApplicationTheme.Dark,
+                false);
         }
 
         private const string AppSettingsFileName = "settings.json";
