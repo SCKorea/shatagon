@@ -33,7 +33,6 @@ namespace SCTool_Redesigned.Windows
         private InstallerMode _installmode;
         private int _PhaseNumber;
         private PrefaceWindow _prologue;
-        private AuthWindow _author;
         private ImageBrush _mainBG, _subBG;
 
         public MainWindow()
@@ -52,7 +51,6 @@ namespace SCTool_Redesigned.Windows
             Title += " - " + App.Version?.ToString(4);
             _PhaseNumber = 0;
             _prologue = new PrefaceWindow();
-            _author = new AuthWindow();
             _mainBG = new ImageBrush();
             _subBG = new ImageBrush();
             _mainBG.ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG1.png"));
@@ -84,10 +82,6 @@ namespace SCTool_Redesigned.Windows
                         Menu_qna.Text = Properties.Resources.UI_Tab_Main_Qna;
                         Menu_credit.Text = Properties.Resources.UI_Tab_Main_Credit;
 
-                        _author.AuthDescLabel.Text = Properties.Resources.UI_Title_Auth;
-                        _author.ErrorLabel.Content = Properties.Resources.UI_Desc_AuthError;
-                        _author.Applybtn.Content = Properties.Resources.UI_Button_AuthApply;
-
                         break;
 
                     case 2:
@@ -98,31 +92,6 @@ namespace SCTool_Redesigned.Windows
 
                     case 3: //main Install
                         SetLink(App.Settings.ToolLanguage);
-                        if (_PhaseNumber != value && RepositoryManager.GetLocalizationSource().IsPrivate && _installmode == 0) //Try auth for private repo
-                        {
-                            //Console.WriteLine($"Try auth at  {_PhaseNumber} to {value}");
-                            _author.Owner = this;
-
-                            if (_author.GetAuthToken() == null)
-                            {
-                                _author.ShowDialog();
-                            }
-
-                            if (RepositoryManager.TargetRepository == null)
-                            {
-                                return;
-                            }
-
-                            string authToken = _author.GetAuthToken();
-
-                            if (authToken == null)
-                            {
-                                return;
-                            }
-
-                            RepositoryManager.GetLocalizationSource().AuthToken = _author.GetAuthToken();
-                            RepositoryManager.TargetRepository.AuthToken = _author.GetAuthToken();
-                        }
 
                         break;
 

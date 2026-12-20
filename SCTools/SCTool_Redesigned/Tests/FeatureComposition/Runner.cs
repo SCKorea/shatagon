@@ -199,7 +199,7 @@ internal static class Runner
 
     private static async Task RunDownloads(JsonObject fixture)
     {
-        await RunAsync("tag-scoped private assets and selected downloads only", async () =>
+        await RunAsync("tag-scoped public assets and selected downloads only", async () =>
         {
             using var sample = new ModernSample(fixture);
             var release = await sample.Client.LoadAsync(sample.Info, CancellationToken.None);
@@ -208,7 +208,7 @@ internal static class Runner
             Check(ReadZip(prepared.ZipPath).SequenceEqual(LocalizationComposer.Compose(sample.Base, release.Catalog!, sample.Parts, ["ship_en"])), "Downloaded composition is wrong");
             Check(prepared.Features!.SequenceEqual(["ship_en"]), "Actual features are wrong");
             Check(sample.Handler.Requests.Count == 4 && !sample.Handler.Requests.Any(request => request.Url == sample.Url("marker")), "Unselected feature was downloaded");
-            Check(sample.Handler.Requests.All(request => request.Auth == "token test-token" && request.Accept == "application/octet-stream"), "Private API headers missing");
+            Check(sample.Handler.Requests.All(request => request.Auth == null && request.Accept == "application/octet-stream"), "Unexpected auth or missing asset accept header");
             Check(!sample.Handler.Requests.Any(request => request.Url.Contains("master")), "Used master metadata");
         });
         await RunAsync("base-only download and reinstall are stable", async () =>
@@ -292,7 +292,7 @@ internal static class Runner
             var release = await sample.Client.LoadAsync(info, CancellationToken.None);
             Check(release.Format == LocalizationReleaseFormat.LegacyPacks && release.Catalog!.DefaultSelection.SequenceEqual(["bp"]), "Legacy catalog failed");
             var request = sample.Handler.Requests.Single();
-            Check(request.Url == contents && request.Accept == "application/vnd.github.raw+json" && request.Auth == "token test-token", "Legacy catalog request was not tag-scoped/authenticated");
+            Check(request.Url == contents && request.Accept == "application/vnd.github.raw+json" && request.Auth == null, "Legacy catalog request was not tag-scoped");
             await RejectAsync<InvalidDataException>(() => sample.Client.PrepareAsync(release, ["standard", "bp"], sample.Directory, CancellationToken.None));
             var prepared = await sample.Client.PrepareAsync(release, ["bp"], sample.Directory, CancellationToken.None);
             Check(prepared.LegacyVariant == "bp" && prepared.Features == null, "Legacy installation state failed");
@@ -499,7 +499,7 @@ internal static class Runner
                 handler.Routes[url] = new Reply(File.ReadAllBytes(path));
                 assets.Add(new ReleaseAsset(name, url, null));
             }
-            var client = new LocalizationReleaseClient(http, "SCKorea/SC_ko", "test-token");
+            var client = new LocalizationReleaseClient(http, "SCKorea/SC_ko");
             var release = await client.LoadAsync(new LocalizationReleaseInfo(tag, "https://codeload.github.com/unused", assets), CancellationToken.None);
             var local = Path.Combine(root, "release/local");
             System.IO.Directory.CreateDirectory(local);
@@ -561,7 +561,7 @@ internal static class Runner
                 asset.GetProperty("name").GetString()!, asset.GetProperty("url").GetString(),
                 asset.GetProperty("browser_download_url").GetString())).ToArray();
             var info = new LocalizationReleaseInfo(root.GetProperty("tag_name").GetString()!, root.GetProperty("zipball_url").GetString() ?? "", assets);
-            var client = new LocalizationReleaseClient(http, "SCKorea/SC_ko", token);
+            var client = new LocalizationReleaseClient(http, "SCKorea/SC_ko");
             var release = await client.LoadAsync(info, CancellationToken.None);
             var directory = Path.Combine(Path.GetTempPath(), "sc-feature-live-" + Guid.NewGuid().ToString("N"));
             try
@@ -615,7 +615,7 @@ internal static class Runner
         {
             System.IO.Directory.CreateDirectory(Directory);
             _http = new HttpClient(Handler);
-            Client = new LocalizationReleaseClient(_http, "SCKorea/SC_ko", "test-token");
+            Client = new LocalizationReleaseClient(_http, "SCKorea/SC_ko");
             var catalogData = Utf8.GetBytes(fixture["catalog"]!.ToJsonString());
             Base = LocalizationComposer.WriteIni(LocalizationComposer.ReadIni(Bytes(fixture["base"]!), "base"));
             Parts = Runner.Parts(fixture).ToDictionary(pair => pair.Key,

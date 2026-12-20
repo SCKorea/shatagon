@@ -89,10 +89,7 @@ internal static class Runner
         using var http = new HttpClient(handler);
         var installer = new CustomLocalizationInstaller(() => new LocalizationInstallOptions(
             "korean_(south_korea)", VariantEnabled: true, RequireSingleEntryAsset: true));
-        var repo = new CustomGitHubLocalizationRepository(http, "한국어", "sckorea/sc_ko", installer)
-        {
-            AuthToken = "test-token"
-        };
+        var repo = new CustomGitHubLocalizationRepository(http, "한국어", "sckorea/sc_ko", installer);
 
         // 1. First install (v1.0.0 with feature "ship_en")
         var loadedV1 = await repo.LoadFeaturesAsync(v1Release.UpdateInfo, CancellationToken.None);
@@ -299,25 +296,22 @@ internal static class Runner
         using var http = new HttpClient(handler);
         var installer = new CustomLocalizationInstaller(() => new LocalizationInstallOptions(
             officialLang, VariantEnabled: false, RequireSingleEntryAsset: false));
-        var repo = new CustomGitHubLocalizationRepository(http, "简体中文", "terrencetodd/sc_cn_zh", installer)
-        {
-            AuthToken = "secret-token"
-        };
+        var repo = new CustomGitHubLocalizationRepository(http, "简体中文", "terrencetodd/sc_cn_zh", installer);
 
-        // Non-GitHub URL must NOT receive AuthToken, and missing Content-Disposition must fall back to a safe filename
+        // Missing Content-Disposition must fall back to a safe filename with no auth header
         var noHeaderInfo = new UpdateInfo("1.0", "1.0", "https://example.invalid/sc_cn_zh.zip");
         var downloaded1 = await repo.DownloadAsync(noHeaderInfo, downloadDir, CancellationToken.None, null);
         Check(Path.GetDirectoryName(Path.GetFullPath(downloaded1)) == Path.GetFullPath(downloadDir),
             "Fallback download path escaped download directory");
-        Check(handler.LastAuthorization == null, "AuthToken leaked to non-GitHub download host");
+        Check(handler.LastAuthorization == null, "Unexpected Authorization header was sent");
 
-        // GitHub host receives AuthToken, and path-traversal Content-Disposition filename is sanitized
+        // Path-traversal Content-Disposition filename is sanitized
         var traversalInfo = new UpdateInfo("1.0", "1.0", "https://codeload.github.com/terrencetodd/sc_cn_zh/zip/1.0");
         var downloaded2 = await repo.DownloadAsync(traversalInfo, downloadDir, CancellationToken.None, null);
         Check(Path.GetDirectoryName(Path.GetFullPath(downloaded2)) == Path.GetFullPath(downloadDir) &&
               Path.GetFileName(downloaded2) == "escape.zip",
             $"Content-Disposition filename was not sanitized: {downloaded2}");
-        Check(handler.LastAuthorization == "token secret-token", "AuthToken was not sent to codeload.github.com");
+        Check(handler.LastAuthorization == null, "Unexpected Authorization header was sent to GitHub");
 
         Check(repo.Installer.Install(downloaded2, gameModeDir) == InstallStatus.Success,
             "Chinese direct data/ ZIP install failed");

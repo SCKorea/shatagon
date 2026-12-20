@@ -30,15 +30,13 @@ namespace SCTool_Redesigned.Localization
         internal const string InstallEntry = "data/Localization/korean_(south_korea)/global.ini";
         private readonly HttpClient _httpClient;
         private readonly string _repository;
-        private readonly string? _authToken;
 
-        public LocalizationReleaseClient(HttpClient httpClient, string repository, string? authToken)
+        public LocalizationReleaseClient(HttpClient httpClient, string repository)
         {
             if (!Regex.IsMatch(repository, @"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z", RegexOptions.CultureInvariant))
                 throw new ArgumentException("Invalid GitHub repository", nameof(repository));
             _httpClient = httpClient;
             _repository = repository;
-            _authToken = authToken;
         }
 
         public async Task<LocalizationRelease> LoadAsync(LocalizationReleaseInfo info, CancellationToken cancellationToken)
@@ -192,10 +190,10 @@ namespace SCTool_Redesigned.Localization
         private Task<byte[]> ReadAssetAsync(ReleaseAsset asset, int limit, CancellationToken cancellationToken,
             Action<LocalizationDownloadProgress>? progress = null)
         {
-            bool useApi = !string.IsNullOrWhiteSpace(asset.ApiUrl);
-            var url = useApi ? asset.ApiUrl : asset.DownloadUrl;
+            bool useDownloadUrl = !string.IsNullOrWhiteSpace(asset.DownloadUrl);
+            var url = useDownloadUrl ? asset.DownloadUrl : asset.ApiUrl;
             if (string.IsNullOrWhiteSpace(url)) throw new InvalidDataException($"Asset URL is missing: {asset.Name}");
-            return ReadUrlAsync(url, useApi ? "application/octet-stream" : null, limit, cancellationToken, progress);
+            return ReadUrlAsync(url, useDownloadUrl ? null : "application/octet-stream", limit, cancellationToken, progress);
         }
 
         private async Task<byte[]> ReadUrlAsync(string url, string? accept, int limit, CancellationToken cancellationToken,
@@ -205,7 +203,6 @@ namespace SCTool_Redesigned.Localization
                 (uri.Host != "api.github.com" && uri.Host != "github.com" && uri.Host != "codeload.github.com"))
                 throw new InvalidDataException("Unexpected GitHub release URL");
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            if (!string.IsNullOrEmpty(_authToken)) request.Headers.Authorization = new AuthenticationHeaderValue("token", _authToken);
             if (accept != null) request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
             if (_httpClient.DefaultRequestHeaders.UserAgent.Count == 0) request.Headers.UserAgent.ParseAdd("Shatagon/feature-selection");
             using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);

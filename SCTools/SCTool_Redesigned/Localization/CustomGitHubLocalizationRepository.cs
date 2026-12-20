@@ -15,7 +15,6 @@ namespace SCTool_Redesigned.Localization
 
         public string Name { get; }
         public string Repository => _repository;
-        public string? AuthToken { get; set; }
 
         public CustomGitHubLocalizationRepository(HttpClient httpClient, string name, string repository, ILocalizationInstaller? installer = null)
         {
@@ -30,7 +29,7 @@ namespace SCTool_Redesigned.Localization
             Installer = installer ?? new CustomLocalizationInstaller();
         }
 
-        private LocalizationReleaseClient ReleaseClient => new(_httpClient, _repository, AuthToken);
+        private LocalizationReleaseClient ReleaseClient => new(_httpClient, _repository);
 
         internal Task<LocalizationRelease> LoadFeaturesAsync(CustomUpdateInfo info, CancellationToken cancellationToken)
         {
@@ -52,7 +51,7 @@ namespace SCTool_Redesigned.Localization
             CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
             return CustomGitHubRepository.DownloadArchiveAsync(
-                _httpClient, updateInfo.DownloadUrl, AuthToken, downloadPath, cancellationToken, downloadProgress);
+                _httpClient, updateInfo.DownloadUrl, downloadPath, cancellationToken, downloadProgress);
         }
 
         public ILocalizationInstaller Installer { get; }

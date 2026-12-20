@@ -139,11 +139,11 @@ internal static class Runner
 
     private static CustomGitHubRepository Repository(HttpClient http, bool allow, string repository = "test/patch") =>
         new(http, GitHubDownloadType.Sources, CustomUpdateInfo.Factory.NewWithVersionByName(), "patch", repository)
-        { AllowPreReleases = allow, AuthToken = "test-token" };
+        { AllowPreReleases = allow };
 
     private static async Task RunLists()
     {
-        await RunAsync("allowed list includes draft and prerelease through authenticated GitHub API", async () =>
+        await RunAsync("allowed list includes draft and prerelease through GitHub API", async () =>
         {
             using var handler = new FakeHandler();
             using var http = new HttpClient(handler);
@@ -151,7 +151,7 @@ internal static class Runner
             var list = (await repository.RefreshUpdatesAsync(CancellationToken.None)).ToArray();
             Check(list.Select(info => info.TagName).SequenceEqual(["0.67.2", "0.67.1", "0.67.0"]), "Allowed version list omitted the draft");
             Check(handler.Requests.Count == 1 && handler.Requests[0].Url == "https://api.github.com/repos/test/patch/releases?per_page=100" &&
-                handler.Requests[0].Auth == "token test-token", "Draft list was not fetched/authenticated from GitHub");
+                handler.Requests[0].Auth == null, "Public GitHub request was malformed or attached unexpected credentials");
         });
         await RunAsync("disabled list excludes draft even when its prerelease field is false", async () =>
         {
@@ -160,15 +160,6 @@ internal static class Runner
             using var repository = Repository(http, false);
             var list = await repository.GetAllAsync(CancellationToken.None);
             Check(list.Select(info => info.TagName).SequenceEqual(["0.67.0"]), "Disabled list included a draft or prerelease");
-        });
-        await RunAsync("GitHub credentials are not sent to an intermediary release URL", async () =>
-        {
-            using var handler = new FakeHandler();
-            using var http = new HttpClient(handler);
-            using var repository = Repository(http, false);
-            repository.ChangeReleasesUrl("https://example.test/releases");
-            await repository.GetAllAsync(CancellationToken.None);
-            Check(handler.Requests.Count == 1 && handler.Requests[0].Auth == null, "GitHub token was attached to an intermediary request");
         });
         await RunAsync("true/false/true refresh does not keep a previously visible draft", async () =>
         {
@@ -182,7 +173,7 @@ internal static class Runner
                 Check(list.Length == (allow ? 3 : 1) && list.Any(info => info.TagName == "0.67.2") == allow, "Visibility did not follow the current flag");
             }
         });
-        await RunAsync("authentication failure stays fatal", async () =>
+        await RunAsync("HTTP failure stays fatal", async () =>
         {
             using var handler = new FakeHandler { Status = HttpStatusCode.Forbidden };
             using var http = new HttpClient(handler);
@@ -190,32 +181,25 @@ internal static class Runner
             try { await repository.RefreshUpdatesAsync(CancellationToken.None); }
             catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Forbidden)
             {
-                Check(handler.Requests.Count == 1, "Authentication failure fell back to another release source");
+                Check(handler.Requests.Count == 1, "HTTP failure fell back to another release source");
                 return;
             }
-            throw new Exception("Authentication failure was swallowed");
+            throw new Exception("HTTP failure was swallowed");
         });
     }
 
     private static async Task RunLive()
     {
-        await RunAsync("actual private 0.67.2 draft follows enabled/disabled visibility", async () =>
+        await RunAsync("actual public release list follows enabled/disabled visibility", async () =>
         {
-            var token = Environment.GetEnvironmentVariable("SC_DRAFT_LIST_TEST_TOKEN");
-            if (string.IsNullOrEmpty(token)) throw new InvalidOperationException("Set SC_DRAFT_LIST_TEST_TOKEN for the authorized read-only live check");
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Shatagon/draft-list-verification");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Shatagon/release-list-verification");
             using var repository = Repository(http, true, "SCKorea/SC_ko");
-            repository.AuthToken = token;
             var allowed = (await repository.RefreshUpdatesAsync(CancellationToken.None)).ToArray();
-            var raw = await repository.GetReleasesAsync(true, CancellationToken.None);
-            Check(raw!.Any(release => release.TagName == "0.67.2" && release.Draft == true), "Actual draft was not returned by GitHub");
-            var draft = allowed.OfType<CustomUpdateInfo>().SingleOrDefault(info => info.TagName == "0.67.2");
-            Check(draft != null && draft.Assets.Any(asset => asset.Name == "sc-ko-0.67.2-base.zip"), "Actual draft is absent from the allowed list or lost its compressed base");
             repository.AllowPreReleases = false;
             var stable = (await repository.RefreshUpdatesAsync(CancellationToken.None)).ToArray();
-            Check(stable.All(info => !info.PreRelease) && stable.All(info => info.TagName != "0.67.2"), "Disabled list contains the draft");
-            Console.WriteLine($"Live 0.67.2 draft: enabled=visible, disabled=hidden; allowed={allowed.Length}, stable={stable.Length}");
+            Check(stable.All(info => !info.PreRelease), "Disabled list contains a prerelease");
+            Console.WriteLine($"Live SC_ko releases: allowed={allowed.Length}, stable={stable.Length}");
         });
     }
 

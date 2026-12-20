@@ -28,7 +28,6 @@ namespace SCTool_Redesigned.Localization
         public string Repository { get; }
         public GitHubDownloadType DownloadType { get; }
         public bool AllowPreReleases { get; set; } = true;
-        public string? AuthToken { get; set; }
         public IEnumerable<UpdateInfo>? UpdateReleases { get; private set; }
 
         public CustomGitHubRepository(HttpClient httpClient, GitHubDownloadType downloadType, CustomUpdateInfo.Factory gitHubUpdateInfoFactory, string name, string repository)
@@ -47,11 +46,6 @@ namespace SCTool_Redesigned.Localization
         }
 
         public void Dispose() { }
-
-        public void ChangeReleasesUrl(string newReleasesUrl)
-        {
-            _repoReleasesUrl = newReleasesUrl;
-        }
 
         public async Task<bool> UpdateAsync(CancellationToken cancellationToken)
         {
@@ -110,13 +104,13 @@ namespace SCTool_Redesigned.Localization
         }
 
         public Task<string> DownloadAsync(UpdateInfo updateInfo, string downloadPath, CancellationToken cancellationToken, IDownloadProgress? downloadProgress) =>
-            DownloadArchiveAsync(_httpClient, updateInfo.DownloadUrl, AuthToken, downloadPath, cancellationToken, downloadProgress);
+            DownloadArchiveAsync(_httpClient, updateInfo.DownloadUrl, downloadPath, cancellationToken, downloadProgress);
 
-        internal static async Task<string> DownloadArchiveAsync(HttpClient httpClient, string downloadUrl, string? authToken,
+        internal static async Task<string> DownloadArchiveAsync(HttpClient httpClient, string downloadUrl,
             string downloadPath, CancellationToken cancellationToken, IDownloadProgress? downloadProgress)
         {
             Directory.CreateDirectory(downloadPath);
-            using var requestMessage = BuildDownloadRequestMessage(downloadUrl, authToken);
+            using var requestMessage = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
             using var response = await httpClient.SendAsync(requestMessage,
                 HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
@@ -205,34 +199,8 @@ namespace SCTool_Redesigned.Localization
             }
         }
 
-        private HttpRequestMessage buildRequestMessage(string requestUri)
-        {
-            var requestMessage = new HttpRequestMessage(HttpMethod.Get, requestUri);
-
-            if (AuthToken != null && Uri.TryCreate(requestUri, UriKind.Absolute, out var uri) &&
-                uri.Scheme == Uri.UriSchemeHttps && uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
-            {
-                requestMessage.Headers.Authorization = new AuthenticationHeaderValue("token", AuthToken);
-            }
-
-            return requestMessage;
-        }
-
-        private static HttpRequestMessage BuildDownloadRequestMessage(string requestUri, string? authToken)
-        {
-            var requestMessage = new HttpRequestMessage(HttpMethod.Get, requestUri);
-
-            if (!string.IsNullOrEmpty(authToken) && Uri.TryCreate(requestUri, UriKind.Absolute, out var uri) &&
-                uri.Scheme == Uri.UriSchemeHttps &&
-                (uri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) ||
-                 uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
-                 uri.Host.Equals("codeload.github.com", StringComparison.OrdinalIgnoreCase)))
-            {
-                requestMessage.Headers.Authorization = new AuthenticationHeaderValue("token", authToken);
-            }
-
-            return requestMessage;
-        }
+        private static HttpRequestMessage buildRequestMessage(string requestUri) =>
+            new(HttpMethod.Get, requestUri);
 
         #region Git objects
         public class GitRelease

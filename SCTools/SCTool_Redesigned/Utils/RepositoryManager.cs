@@ -1,18 +1,11 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-using System.Xml.Linq;
-using Newtonsoft.Json.Linq;
-using SCTool_Redesigned.Global;
-
-
 using SCTool_Redesigned.Localization;
 using SCTool_Redesigned.Settings;
 using SCTool_Redesigned.Update;
@@ -132,7 +125,6 @@ namespace SCTool_Redesigned.Utils
             return result;
         }
 
-
         public static LocalizationInstallation? GetInstallationRepository(string gameMode)
         {
             var installation = App.Settings.LIVE_Localization.Installations.Find(item => item.Mode.Equals(gameMode));
@@ -159,15 +151,9 @@ namespace SCTool_Redesigned.Utils
 
                 targetRepository = new CustomGitHubLocalizationRepository(
                     HttpNetClient.Client,
-                    // Game mode is independent of repository fetching.
                     repo.Name,
                     repo.Repository
                 );
-
-                if (repo.IsPrivate)
-                {
-                    targetRepository.AuthToken = repo.AuthToken;
-                }
             }
 
             TargetRepository = targetRepository;
@@ -243,7 +229,6 @@ namespace SCTool_Redesigned.Utils
             return _githubReleases;
         }
 
-
         private static IEnumerable<UpdateInfo> _githubReleasesInfo = [];
 
         public static IEnumerable<UpdateInfo> GetInfos(bool cache = true)
@@ -262,8 +247,6 @@ namespace SCTool_Redesigned.Utils
 
             return _githubReleasesInfo;
         }
-
-        //
 
         public static string GetReleaseNote(bool cache = true)
         {
@@ -328,35 +311,7 @@ namespace SCTool_Redesigned.Utils
                     gitUrl = "https://raw.githubusercontent.com/";
                 }
 
-                Task<HttpResponseMessage> connectTask;
-
-                if (localization.Repository.Contains("sc_ko"))
-                {
-                    documentName = documentName.ToLower();
-
-                    if (documentName == "credit.md")
-                    {
-                        documentName = "license.md";
-                    }
-
-                    // The sc_ko repository is private and uses its own api server.
-
-                    var json = new JObject
-                    {
-                        { "account_id", "sckorea" },
-                        { "repository_name", "translate-website" },
-                        { "document_name", $"public/{documentName}" },
-                        { "status", false }
-                    };
-
-                    var content = new StringContent(json.ToString(), Encoding.UTF8, "application/json");
-                    connectTask = client.PostAsync(App.ApiServer + "/api/v4/document", content);
-                }
-                else
-                {
-                    connectTask = client.GetAsync($"{gitUrl}{localization.Repository}/master/{documentName}");
-                }
-
+                Task<HttpResponseMessage> connectTask = client.GetAsync($"{gitUrl}{localization.Repository}/master/{documentName}");
                 connectTask.Wait();
 
                 HttpResponseMessage httpResponse = connectTask.Result;
@@ -383,11 +338,6 @@ namespace SCTool_Redesigned.Utils
                         markdown = Properties.Resources.UI_Desc_UnableMarkdown;
                         break;
                 }
-
-                //HttpNetClient.Dispose();
-
-                // client.Dispose(); //DO NOT DISPOSE! - If you do this you can see System.ObjectDisposedException.
-
             }
             catch (Exception ex)
             {
@@ -397,7 +347,7 @@ namespace SCTool_Redesigned.Utils
             return markdown;
         }
 
-        private static CustomGitHubRepository _customGitHubRepository = null;
+        private static CustomGitHubRepository? _customGitHubRepository;
 
         private static bool IsReleaseCacheCurrent()
         {
@@ -416,7 +366,6 @@ namespace SCTool_Redesigned.Utils
 
                 var source = GetLocalizationSource();
                 var allowPreRelease = App.Settings.GetAllowPreRelease(App.SelectedGameMode, source.Repository);
-                var useReleaseProxy = !allowPreRelease && source.Repository.Equals("sckorea/sc_ko", StringComparison.OrdinalIgnoreCase);
                 var customGithubRepo = new CustomGitHubRepository(
                             HttpNetClient.Client, GitHubDownloadType.Sources,
                             CustomUpdateInfo.Factory.NewWithVersionByName(),
@@ -424,16 +373,9 @@ namespace SCTool_Redesigned.Utils
                             source.Repository
                 )
                 {
-                    AllowPreReleases = allowPreRelease,
-                    AuthToken = source.IsPrivate && !useReleaseProxy ? source.AuthToken : null
+                    AllowPreReleases = allowPreRelease
                 };
 
-                if (useReleaseProxy)
-                {
-                    customGithubRepo.ChangeReleasesUrl($"{App.ApiServer}/api/v4/release/all?account_id=sckorea&repository_name=sc_ko&status=0&prerelease=0");
-                }
-
-                //customGithubRepo.UpdateAsync(cancellationToken).Wait();
                 customGithubRepo.RefreshUpdatesAsync(cancellationToken).Wait();
 
                 _customGitHubRepository = customGithubRepo;

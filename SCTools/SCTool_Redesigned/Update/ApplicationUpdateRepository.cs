@@ -1,6 +1,5 @@
 using System.IO;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Newtonsoft.Json;
 using SCTool_Redesigned.Utils;
@@ -17,7 +16,6 @@ namespace SCTool_Redesigned.Update
         public UpdateRepositoryType Type => UpdateRepositoryType.GitHub;
         public string? CurrentVersion { get; private set; }
         public bool AllowPreReleases { get; set; } = true;
-        public string? AuthToken { get; set; }
 
         internal ApplicationUpdateRepository(HttpClient httpClient, string name, string repository)
         {
@@ -115,13 +113,7 @@ namespace SCTool_Redesigned.Update
             }
         }
 
-        private HttpRequestMessage CreateRequest(string url)
-        {
-            var request = new HttpRequestMessage(HttpMethod.Get, url);
-            if (!string.IsNullOrWhiteSpace(AuthToken))
-                request.Headers.Authorization = new AuthenticationHeaderValue("token", AuthToken);
-            return request;
-        }
+        private static HttpRequestMessage CreateRequest(string url) => new(HttpMethod.Get, url);
 
         private sealed class Release
         {
