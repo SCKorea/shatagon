@@ -47,8 +47,8 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
 #          file: Release.zip
 #          asset_name: Release.zip
-          file: SCTools\SCTool_Redesigned\bin\x64\Release\net8.0-windows\win-x64\publish\Shatagon.exe
-          asset_name: Shatagon.exe
+          file: SCTools\SCTool_Redesigned\bin\x64\Release\net8.0-windows\win-x64\publish\Olisar.exe
+          asset_name: Olisar.exe
           tag: dev
           promote: true
           prerelease: true

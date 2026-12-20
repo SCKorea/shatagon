@@ -193,7 +193,7 @@ internal static class Runner
         await RunAsync("actual public release list follows enabled/disabled visibility", async () =>
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Shatagon/release-list-verification");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Olisar/release-list-verification");
             using var repository = Repository(http, true, "SCKorea/SC_ko");
             var allowed = (await repository.RefreshUpdatesAsync(CancellationToken.None)).ToArray();
             repository.AllowPreReleases = false;

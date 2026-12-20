@@ -7,11 +7,11 @@ using System.Windows;
 // 어셈블리에 대한 일반 정보는 다음 특성 집합을 통해 
 // 제어됩니다. 어셈블리와 관련된 정보를 수정하려면
 // 이러한 특성 값을 변경하세요.
-[assembly: AssemblyTitle("Shatagon StarCitizen Patcher")]
-[assembly: AssemblyDescription("Shatagon StarCitizen Patcher")]
+[assembly: AssemblyTitle("Patcher Olisar")]
+[assembly: AssemblyDescription("Patcher Olisar - Star Citizen Patcher")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("SCKorea Team")]
-[assembly: AssemblyProduct("Shatagon Patcher")]
+[assembly: AssemblyProduct("Patcher Olisar")]
 [assembly: AssemblyCopyright("Copyright © 2021-2026 SCKorea Team")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

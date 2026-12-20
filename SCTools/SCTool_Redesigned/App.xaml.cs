@@ -29,7 +29,7 @@ namespace SCTool_Redesigned
                 ConsoleManager.Show();
             }
 
-            Logger.Info("Shataogn Patcher");
+            Logger.Info("Patcher Olisar");
             Logger.Info("version: " + typeof(App).Assembly.GetName().Version);
 
             SCTool_Redesigned.Properties.Resources.Culture = CultureInfo.GetCultureInfo(Settings.ToolLanguage ?? CultureInfo.CurrentCulture.Name);

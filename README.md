@@ -1,4 +1,4 @@
-# Shatagon Patcher
+# Patcher Olisar
 Star Citizen Localization Patch Installer
 
 ![image](https://i.imgur.com/rzFy0Vu.png)

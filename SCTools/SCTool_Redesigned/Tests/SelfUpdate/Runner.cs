@@ -13,7 +13,7 @@ internal static class Runner
             var root = Path.GetFullPath(args[0]);
             var cases = Path.Combine(root, "cases-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(cases);
-            var incoming = Path.Combine(root, "fixtures", "new-single", "Shatagon.exe");
+            var incoming = Path.Combine(root, "fixtures", "new-single", "Olisar.exe");
             await CheckDownloads(cases, incoming);
             if (OperatingSystem.IsWindows())
             {
@@ -56,13 +56,13 @@ internal static class Runner
         var digest = "sha256:" + Convert.ToHexString(SHA256.HashData(payload));
         var handler = new AssetHandler(payload, payload.Length, digest);
         using var client = new HttpClient(handler);
-        using var repository = new ApplicationUpdateRepository(client, "Shatagon", "fixture/test");
+        using var repository = new ApplicationUpdateRepository(client, "Olisar", "fixture/test");
         repository.AllowPreReleases = false;
         repository.SetCurrentVersion("1.4.1.2");
         using var updater = new CustomApplicationUpdater(repository, cases, new CustomPackageVerifier());
         var update = await updater.CheckForUpdateVersionAsync(CancellationToken.None);
         Require(update?.GetVersion() == "v1.4.1.3", "numeric selection or prerelease filtering");
-        Require(update!.DownloadUrl.EndsWith("/Shatagon.exe", StringComparison.Ordinal), "first, unrelated asset was selected");
+        Require(update!.DownloadUrl.EndsWith("/Olisar.exe", StringComparison.Ordinal), "first, unrelated asset was selected");
         var directory = Path.Combine(cases, "download");
         var downloaded = await repository.DownloadAsync(update, directory, CancellationToken.None, null);
         Require(File.ReadAllBytes(downloaded).SequenceEqual(payload), "downloaded bytes changed");
@@ -79,7 +79,7 @@ internal static class Runner
         {
             using var faultClient = new HttpClient(new AssetHandler(payload, payload.Length + (fault == "size" ? 1 : 0),
                 fault == "digest" ? "sha256:" + new string('0', 64) : digest, fault == "interrupted"));
-            using var faultRepository = new ApplicationUpdateRepository(faultClient, "Shatagon", "fixture/test");
+            using var faultRepository = new ApplicationUpdateRepository(faultClient, "Olisar", "fixture/test");
             var candidate = (await faultRepository.GetAllAsync(CancellationToken.None))[0];
             var before = File.ReadAllBytes(downloaded);
             var rejected = false;
@@ -96,7 +96,7 @@ internal static class Runner
     {
         var directory = Path.Combine(cases, "package");
         Directory.CreateDirectory(directory);
-        var target = Path.Combine(directory, "Shatagon.exe");
+        var target = Path.Combine(directory, "Olisar.exe");
         var bytes = File.ReadAllBytes(executable);
         File.WriteAllBytes(target, bytes);
         var verifier = new CustomPackageVerifier();
@@ -104,7 +104,7 @@ internal static class Runner
         Require(!verifier.VerifyPackage(directory, "1.4.1.4"), "file version mismatch was accepted");
         File.WriteAllText(target, "not an executable");
         Require(!verifier.VerifyPackage(directory, "1.4.1.3"), "text renamed to exe was accepted");
-        var product = System.Text.Encoding.Unicode.GetBytes("Shatagon Patcher");
+        var product = System.Text.Encoding.Unicode.GetBytes("Patcher Olisar");
         var productOffset = bytes.AsSpan().IndexOf(product);
         Require(productOffset >= 0, "fixture product resource was not found");
         System.Text.Encoding.Unicode.GetBytes("OtherApp Patcher").CopyTo(bytes, productOffset);
@@ -126,8 +126,8 @@ internal static class Runner
         Directory.CreateDirectory(directory);
         foreach (var file in Directory.GetFiles(Path.Combine(root, "fixtures", oldFixture)))
             File.Copy(file, Path.Combine(directory, Path.GetFileName(file)));
-        var executable = Path.Combine(directory, "Shatagon.exe");
-        var incomingExe = Path.Combine(root, "fixtures", incomingFixture, "Shatagon.exe");
+        var executable = Path.Combine(directory, "Olisar.exe");
+        var incomingExe = Path.Combine(root, "fixtures", incomingFixture, "Olisar.exe");
         var before = SHA256.HashData(File.ReadAllBytes(executable));
         var expectedNewHash = SHA256.HashData(File.ReadAllBytes(incomingExe));
         File.WriteAllText(Path.Combine(directory, "scenario.json"), JsonConvert.SerializeObject(new
@@ -152,9 +152,9 @@ internal static class Runner
             $"{name}: unexpected result {File.ReadAllText(resultPath)}");
         Require(File.ReadAllText(Path.Combine(directory, "downloads.txt")) == "1", $"{name}: automatic update retried");
         Require(!Directory.Exists(Path.Combine(directory, "updates")), $"{name}: updates directory was not cleaned up");
-        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.old")), $"{name}: Shatagon.exe.old was left behind");
-        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.new")), $"{name}: Shatagon.exe.new was left behind");
-        Require(!File.Exists(Path.Combine(directory, "Shatagon.exe.failed")), $"{name}: Shatagon.exe.failed was left behind");
+        Require(!File.Exists(Path.Combine(directory, "Olisar.exe.old")), $"{name}: Olisar.exe.old was left behind");
+        Require(!File.Exists(Path.Combine(directory, "Olisar.exe.new")), $"{name}: Olisar.exe.new was left behind");
+        Require(!File.Exists(Path.Combine(directory, "Olisar.exe.failed")), $"{name}: Olisar.exe.failed was left behind");
         if (expectedVersion == "1.4.1.2")
             Require(SHA256.HashData(File.ReadAllBytes(executable)).SequenceEqual(before), $"{name}: original executable was not preserved");
         else
@@ -193,14 +193,14 @@ internal static class Runner
                     assets = new[]
                     {
                         new { name = "Installer.exe", browser_download_url = "https://example.invalid/Installer.exe", size = expectedSize, digest },
-                        new { name = "Shatagon.exe", browser_download_url = "https://example.invalid/Shatagon.exe", size = expectedSize, digest }
+                        new { name = "Olisar.exe", browser_download_url = "https://example.invalid/Olisar.exe", size = expectedSize, digest }
                     }
                 };
                 content = new StringContent(JsonConvert.SerializeObject(new[] { Release("v1.4.1.3"), Release("1.4.1.2"), Release("1.4.1.1"), Release("9.0.0.0", true) }));
             }
             else
             {
-                if (!request.RequestUri.AbsolutePath.EndsWith("/Shatagon.exe", StringComparison.Ordinal))
+                if (!request.RequestUri.AbsolutePath.EndsWith("/Olisar.exe", StringComparison.Ordinal))
                     throw new InvalidOperationException("Unrelated release asset requested.");
                 content = interrupted ? new StreamContent(new InterruptedStream(payload)) : new ByteArrayContent(payload);
                 content.Headers.ContentLength = payload.Length;

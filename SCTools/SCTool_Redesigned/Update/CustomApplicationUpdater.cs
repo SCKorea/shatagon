@@ -95,10 +95,10 @@ namespace SCTool_Redesigned.Update
                 throw new InvalidDataException("The downloaded update is not an executable file.");
 
             if (!UpdateProcessHelper.PathsEqual(downloadedFullPath, _downloadedExecutablePath))
-                throw new InvalidDataException("The downloaded asset is not Shatagon.exe.");
+                throw new InvalidDataException("The downloaded asset is not Olisar.exe.");
 
             if (!_packageVerifier.VerifyPackage(_updatesStoragePath, version.GetVersion()))
-                throw new InvalidDataException("The downloaded update does not contain a valid Shatagon.exe executable.");
+                throw new InvalidDataException("The downloaded update does not contain a valid Olisar.exe executable.");
 
             return _downloadedExecutablePath;
         }

@@ -100,7 +100,7 @@ namespace SCTool_Redesigned.Pages
         private static IUpdateRepository GetUpdateRepository()
         {
             const string repository = "SCKorea/Shatagon";
-            var updateRepository = new ApplicationUpdateRepository(HttpNetClient.Client, App.Name ?? "Shatagon", repository)
+            var updateRepository = new ApplicationUpdateRepository(HttpNetClient.Client, App.Name ?? "Olisar", repository)
             {
                 AllowPreReleases = false
             };

@@ -204,7 +204,7 @@ namespace SCTool_Redesigned.Localization
                 throw new InvalidDataException("Unexpected GitHub release URL");
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
             if (accept != null) request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
-            if (_httpClient.DefaultRequestHeaders.UserAgent.Count == 0) request.Headers.UserAgent.ParseAdd("Shatagon/feature-selection");
+            if (_httpClient.DefaultRequestHeaders.UserAgent.Count == 0) request.Headers.UserAgent.ParseAdd("Olisar/feature-selection");
             using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             long? length = response.Content.Headers.ContentLength;

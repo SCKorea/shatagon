@@ -6,7 +6,7 @@ namespace SCTool_Redesigned.Update
 {
     internal class CustomPackageVerifier : CustomApplicationUpdater.IPackageVerifier
     {
-        internal const string ExecutableName = "Shatagon.exe";
+        internal const string ExecutableName = "Olisar.exe";
 
         public bool VerifyPackage(string path, string? expectedVersion = null)
         {
@@ -24,8 +24,8 @@ namespace SCTool_Redesigned.Update
                 }
 
                 var info = FileVersionInfo.GetVersionInfo(executable);
-                return string.Equals(info.ProductName, "Shatagon Patcher", StringComparison.Ordinal) &&
-                    string.Equals(info.OriginalFilename, "Shatagon.dll", StringComparison.OrdinalIgnoreCase) &&
+                return string.Equals(info.ProductName, "Patcher Olisar", StringComparison.Ordinal) &&
+                    string.Equals(info.OriginalFilename, "Olisar.dll", StringComparison.OrdinalIgnoreCase) &&
                     ReleaseVersion.TryParse(info.FileVersion, out _) &&
                     (expectedVersion == null || ReleaseVersion.AreEqual(info.FileVersion!, expectedVersion));
             }

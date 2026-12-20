@@ -56,12 +56,12 @@ namespace SCTool_Redesigned.Windows
             _prologue = new PrefaceWindow();
             _mainBG = new ImageBrush
             {
-                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG1.png")),
+                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Olisar;component/Resources/BG1.png")),
                 Stretch = Stretch.UniformToFill
             };
             _subBG = new ImageBrush
             {
-                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Shatagon;component/Resources/BG0.png")),
+                ImageSource = new BitmapImage(new Uri(@"pack://application:,,,/Olisar;component/Resources/BG0.png")),
                 Stretch = Stretch.UniformToFill
             };
 

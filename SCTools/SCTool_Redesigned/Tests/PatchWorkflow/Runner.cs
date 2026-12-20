@@ -16,7 +16,7 @@ internal static class Runner
 
     public static async Task<int> Main()
     {
-        var root = Path.Combine(Path.GetTempPath(), "shatagon-patch-workflow-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), "olisar-patch-workflow-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
@@ -384,7 +384,7 @@ internal static class Runner
             {
               "Name": "v1.4.2.0",
               "TagName": "1.4.2.0",
-              "DownloadUrl": "https://github.com/SCKorea/Shatagon/releases/download/1.4.2.0/Shatagon.exe",
+              "DownloadUrl": "https://github.com/SCKorea/Shatagon/releases/download/1.4.2.0/Olisar.exe",
               "Released": "2026-10-01T00:00:00+00:00",
               "PreRelease": false
             }

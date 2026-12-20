@@ -9,7 +9,7 @@ release asset selection, download size/hash/interruption handling, executable
 identity and version checks, single-file and ordinary builds via in-process
 rename-swap, missing update files, startup crashes, assembly version mismatches
 and a locked installed executable. Failure cases must preserve the old executable,
-clean up temporary files (`updates/`, `Shatagon.exe.old`, `Shatagon.exe.new`), and
+clean up temporary files (`updates/`, `Olisar.exe.old`, `Olisar.exe.new`), and
 download only once. Success cases must start the newer version and remove all
 update staging files.
 

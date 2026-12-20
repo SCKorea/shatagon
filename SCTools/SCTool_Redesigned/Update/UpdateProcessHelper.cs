@@ -13,11 +13,11 @@ namespace SCTool_Redesigned.Update
     internal static class UpdateProcessHelper
     {
         private const string UpdateHandoffArgument = "--update-handoff";
-        private const string InstalledExecutableName = "Shatagon.exe";
-        private const string BackupExecutableName = "Shatagon.exe.old";
-        private const string StagedExecutableName = "Shatagon.exe.new";
-        private const string FailedExecutableName = "Shatagon.exe.failed";
-        private const string StartupPipePrefix = "shatagon-update-";
+        private const string InstalledExecutableName = "Olisar.exe";
+        private const string BackupExecutableName = "Olisar.exe.old";
+        private const string StagedExecutableName = "Olisar.exe.new";
+        private const string FailedExecutableName = "Olisar.exe.failed";
+        private const string StartupPipePrefix = "olisar-update-";
 
         internal static void HandleApplicationStartup(string[] args)
         {

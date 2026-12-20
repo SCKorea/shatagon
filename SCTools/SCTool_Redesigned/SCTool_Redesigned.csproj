@@ -8,11 +8,11 @@
     <UseWPF>true</UseWPF>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <RootNamespace>SCTool_Redesigned</RootNamespace>
-    <AssemblyName>Shatagon</AssemblyName>
+    <AssemblyName>Olisar</AssemblyName>
     <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
     <Platforms>AnyCPU;x64</Platforms>
     <StartupObject>SCTool_Redesigned.Program</StartupObject>
-    <ApplicationIcon>Resources\shatagon.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\Olisar.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
@@ -37,11 +37,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Resources\shatagon.ico" />
+    <Content Include="Resources\Olisar.ico" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\shatagon.ico" />
+    <Resource Include="Resources\Olisar.ico" />
     <Resource Include="Resources\BG0.png" />
     <Resource Include="Resources\BG1.png" />
     <Resource Include="Resources\Discord-Logo3.png" />

@@ -76,8 +76,8 @@ internal static class Program
 
     private sealed class FixtureRepository(string directory, string incoming, string currentVersion) : IUpdateRepository
     {
-        private readonly UpdateInfo _update = new("Update", "1.4.1.3", "https://example.invalid/Shatagon.exe");
-        public string Name => "Shatagon";
+        private readonly UpdateInfo _update = new("Update", "1.4.1.3", "https://example.invalid/Olisar.exe");
+        public string Name => "Olisar";
         public string Repository => "fixture";
         public UpdateRepositoryType Type => UpdateRepositoryType.GitHub;
         public string? CurrentVersion { get; private set; } = currentVersion;
@@ -89,7 +89,7 @@ internal static class Program
             var counterPath = Path.Combine(directory, "downloads.txt");
             var count = File.Exists(counterPath) ? int.Parse(File.ReadAllText(counterPath)) : 0;
             File.WriteAllText(counterPath, (count + 1).ToString());
-            var destination = Path.Combine(path, "Shatagon.exe");
+            var destination = Path.Combine(path, "Olisar.exe");
             File.Copy(incoming, destination, true);
             return Task.FromResult(destination);
         }
