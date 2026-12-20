@@ -430,4 +430,10 @@ By clicking "Yes", you confirm that you have read and understood the warning and
   <data name="UI_Desc_FeatureBaseOnly" xml:space="preserve">
     <value>Clear all checkboxes to install the base translation only.</value>
   </data>
+  <data name="UI_Desc_LoadingVersions" xml:space="preserve">
+    <value>Loading release list...</value>
+  </data>
+  <data name="UI_Desc_LoadVersionsFailed" xml:space="preserve">
+    <value>Unable to load the release list. Check your connection and try refreshing.</value>
+  </data>
 </root>

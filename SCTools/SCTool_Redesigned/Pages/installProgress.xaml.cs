@@ -255,7 +255,7 @@ namespace SCTool_Redesigned.Pages
                 return;
             }
 
-            ProgBar.Value = ProgBar.Maximum;
+            UiMotion.SetProgressImmediate(ProgBar, ProgBar.Maximum);
 
             // The installer writes the custom language to user.cfg. GameSettings.Load() validates
             // it against system.cfg's sys_languages list and can remove it on some game installs.
@@ -308,7 +308,7 @@ namespace SCTool_Redesigned.Pages
                     case UninstallStatus.Partial:
                         PatchLanguageManager.RemoveLanguage(GameConstants.GetUserConfigPath(gameInfo.RootFolderPath));
 
-                        ProgBar.Value = ProgBar.Maximum;
+                        UiMotion.SetProgressImmediate(ProgBar, ProgBar.Maximum);
 
                         RepositoryManager.RemoveInstallationRepository(targetInstallation);
 
@@ -342,7 +342,7 @@ namespace SCTool_Redesigned.Pages
 
             PatchLanguageManager.RemoveLanguage(GameConstants.GetUserConfigPath(gameInfo.RootFolderPath));
 
-            ProgBar.Value = ProgBar.Minimum;
+            UiMotion.SetProgressImmediate(ProgBar, ProgBar.Minimum);
 
             RepositoryManager.RemoveInstallationRepository(targetInstallation);
             App.Logger.Info("Finish localization uninstallation");
@@ -362,8 +362,10 @@ namespace SCTool_Redesigned.Pages
     }
     public class InstallDownloadProgressDialogAdapter : IDownloadProgress
     {
+        private const long UiUpdateIntervalMs = 33;
         private long _totalContentSize;
         private long _downloadedSize;
+        private long _lastUiUpdateTick;
         private readonly installProgress _dialog;
 
         public InstallDownloadProgressDialogAdapter(installProgress dialog)
@@ -375,17 +377,25 @@ namespace SCTool_Redesigned.Pages
         {
             _totalContentSize = value;
             _downloadedSize = 0;
-            UpdateDialogTaskInfo();
+            _lastUiUpdateTick = 0;
+            UpdateDialogTaskInfo(force: true);
         }
 
         public void ReportDownloadedSize(long value)
         {
             _downloadedSize = value;
-            UpdateDialogTaskInfo();
+            long total = _totalContentSize;
+            bool force = value <= 0 || (total > 0 && value >= total);
+            UpdateDialogTaskInfo(force);
         }
 
-        private void UpdateDialogTaskInfo()
+        private void UpdateDialogTaskInfo(bool force)
         {
+            long now = Environment.TickCount64;
+            if (!force && now - _lastUiUpdateTick < UiUpdateIntervalMs)
+                return;
+            _lastUiUpdateTick = now;
+
             long downloaded = _downloadedSize;
             long total = _totalContentSize;
             void Update()

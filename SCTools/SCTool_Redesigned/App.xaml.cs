@@ -49,10 +49,17 @@ namespace SCTool_Redesigned
             }
             InitializeComponent();
 
-            Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
-                System.Windows.Media.Color.FromRgb(0xB8, 0x4C, 0xE0),
-                Wpf.Ui.Appearance.ApplicationTheme.Dark,
-                false);
+            try
+            {
+                Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
+                    System.Windows.Media.Color.FromRgb(0xB8, 0x4C, 0xE0),
+                    Wpf.Ui.Appearance.ApplicationTheme.Dark,
+                    false);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Unable to apply WPF-UI accent color.");
+            }
         }
 
         private const string AppSettingsFileName = "settings.json";
@@ -64,7 +71,7 @@ namespace SCTool_Redesigned
         {
             if (_appSettings == null)
             {
-                var executableDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName);
+                var executableDir = GetExecutableDir();
 
                 if (executableDir == null || LocalappDir == null)
                 {
@@ -80,7 +87,7 @@ namespace SCTool_Redesigned
         public static bool SaveAppSettings() => SaveAppSettings(Settings);
         public static bool SaveAppSettings(AppSettings settings)
         {
-            var executableDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName);
+            var executableDir = GetExecutableDir();
 
             if (executableDir == null || LocalappDir == null)
             {
@@ -137,12 +144,12 @@ namespace SCTool_Redesigned
 
         private static string GetExecutableDir()
         {
-            var location = new Uri(Process.GetCurrentProcess().MainModule.FileName);
-            var dirInfo = new FileInfo(location.LocalPath).Directory;
+            var processPath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+            var dirPath = string.IsNullOrEmpty(processPath) ? null : Path.GetDirectoryName(processPath);
 
-            if (dirInfo == null)
+            if (string.IsNullOrEmpty(dirPath))
                 throw new NullReferenceException("No assembly executable directory");
-            return dirInfo.FullName;
+            return dirPath;
         }
 
         private static bool IsOnline()

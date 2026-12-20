@@ -945,5 +945,17 @@ namespace SCTool_Redesigned.Properties {
                 return ResourceManager.GetString("MSG_Desc_ApplicationUpdateFailed", resourceCulture);
             }
         }
+
+        public static string UI_Desc_LoadingVersions {
+            get {
+                return ResourceManager.GetString("UI_Desc_LoadingVersions", resourceCulture);
+            }
+        }
+
+        public static string UI_Desc_LoadVersionsFailed {
+            get {
+                return ResourceManager.GetString("UI_Desc_LoadVersionsFailed", resourceCulture);
+            }
+        }
     }
 }

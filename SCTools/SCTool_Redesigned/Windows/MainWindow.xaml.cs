@@ -153,7 +153,7 @@ namespace SCTool_Redesigned.Windows
 
                 _PhaseNumber = value;
                 NextBtn.IsEnabled = true;
-                NextBtn.Opacity = 1;
+                UiMotion.SetOpacityImmediate(NextBtn, 1.0);
                 VariantBtn.Visibility = Visibility.Hidden;
                 UpdateStepIndicator(value);
 
@@ -272,6 +272,8 @@ namespace SCTool_Redesigned.Windows
                         break;
 
                     case 6: //select Version
+                        NextBtn.IsEnabled = false;
+                        UiMotion.SetOpacityImmediate(NextBtn, 0.4);
                         SetMainBackground(false);
                         SetFrameContent(left: null, right: null, all: new Pages.selectVersion());
                         logoCanvas.Visibility = Visibility.Hidden;
@@ -291,7 +293,7 @@ namespace SCTool_Redesigned.Windows
 
                     case 7: //select variant
                         NextBtn.IsEnabled = false;
-                        NextBtn.Opacity = 0.4;
+                        UiMotion.SetOpacityImmediate(NextBtn, 0.4);
                         SetMainBackground(false);
                         SetFrameContent(left: null, right: null, all: new Pages.selectVariant());
                         logoCanvas.Visibility = Visibility.Hidden;
@@ -515,6 +517,13 @@ namespace SCTool_Redesigned.Windows
                     Phase++;
                     break;
             }
+        }
+
+        internal void SetVersionSelectionAvailable(bool available)
+        {
+            if (Phase != 6) return;
+            NextBtn.IsEnabled = available;
+            UiMotion.AnimateOpacity(NextBtn, available ? 1.0 : 0.4, 150);
         }
 
         internal void SetFeatureSelectionAvailable(bool available)

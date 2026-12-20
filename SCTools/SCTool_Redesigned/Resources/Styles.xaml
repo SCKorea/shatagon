@@ -1445,23 +1445,24 @@
                                 </Border.Background>
                             </Border>
 
-                            <!-- Indeterminate Telemetry Scanner Beam -->
+                            <!-- Indeterminate Telemetry Scanner Beam (proportional to any ProgressBar width) -->
                             <Border x:Name="IndeterminateBar"
-                                    Width="160"
-                                    HorizontalAlignment="Left"
+                                    HorizontalAlignment="Stretch"
                                     CornerRadius="1.5"
                                     Opacity="0">
                                 <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5" SpreadMethod="Pad">
+                                        <LinearGradientBrush.RelativeTransform>
+                                            <TranslateTransform X="-0.72"/>
+                                        </LinearGradientBrush.RelativeTransform>
                                         <GradientStop Color="#00B84CE0" Offset="0"/>
-                                        <GradientStop Color="#EEB84CE0" Offset="0.45"/>
-                                        <GradientStop Color="#FFE6A8FF" Offset="0.72"/>
+                                        <GradientStop Color="#00B84CE0" Offset="0.30"/>
+                                        <GradientStop Color="#EEB84CE0" Offset="0.48"/>
+                                        <GradientStop Color="#FFE6A8FF" Offset="0.58"/>
+                                        <GradientStop Color="#00E6A8FF" Offset="0.68"/>
                                         <GradientStop Color="#00E6A8FF" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
-                                <Border.RenderTransform>
-                                    <TranslateTransform X="-160"/>
-                                </Border.RenderTransform>
                             </Border>
                         </Grid>
                     </Grid>
@@ -1473,10 +1474,10 @@
                                 <BeginStoryboard x:Name="IndeterminateStoryboard">
                                     <Storyboard RepeatBehavior="Forever">
                                         <DoubleAnimation Storyboard.TargetName="IndeterminateBar"
-                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                         From="-160"
-                                                         To="660"
-                                                         Duration="0:0:1.25"/>
+                                                         Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
+                                                         From="-0.72"
+                                                         To="0.72"
+                                                         Duration="0:0:1.15"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>

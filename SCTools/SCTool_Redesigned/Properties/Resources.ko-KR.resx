@@ -431,4 +431,10 @@
   <data name="UI_Desc_FeatureBaseOnly" xml:space="preserve">
     <value>모든 체크를 해제하면 기본 번역만 설치합니다.</value>
   </data>
+  <data name="UI_Desc_LoadingVersions" xml:space="preserve">
+    <value>릴리즈 목록을 불러오는 중...</value>
+  </data>
+  <data name="UI_Desc_LoadVersionsFailed" xml:space="preserve">
+    <value>릴리즈 목록을 불러오지 못했습니다. 연결 상태를 확인한 뒤 버전 갱신을 다시 시도해주세요.</value>
+  </data>
 </root>

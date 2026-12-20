@@ -21,7 +21,7 @@
                 Content="{x:Static lang:Resources.UI_Button_SelectLang}"
                 Style="{StaticResource keyPointBtnStyle}"
                 Height="34"
-                Width="116"
+                MinWidth="164"
                 Margin="0,20,0,0"
                 FontSize="14"
                 Click="applyBtn_Click"/>

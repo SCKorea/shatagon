@@ -161,6 +161,19 @@ namespace SCTool_Redesigned.Utils
         }
 
         /// <summary>
+        /// Immediately sets ProgressBar Value while clearing any HoldEnd Value animation.
+        /// </summary>
+        public static void SetProgressImmediate(ProgressBar? bar, double value)
+        {
+            if (bar == null)
+                return;
+
+            double clamped = Math.Max(bar.Minimum, Math.Min(bar.Maximum, value));
+            bar.BeginAnimation(RangeBase.ValueProperty, null);
+            bar.Value = clamped;
+        }
+
+        /// <summary>
         /// Smoothly interpolates ProgressBar value changes.
         /// </summary>
         public static void AnimateProgress(ProgressBar? bar, double targetValue, double durationMs = 150)

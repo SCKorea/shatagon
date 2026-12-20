@@ -34,20 +34,30 @@
                    FontSize="18"/>
         </StackPanel>
 
-        <!-- Loading indicator during async refresh -->
-        <StackPanel x:Name="LoadingPanel"
-                    Grid.Row="1"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    Visibility="Collapsed">
-            <ui:ProgressRing Width="24" Height="24" IsIndeterminate="True" Margin="0,0,10,0"/>
-            <TextBlock Text="릴리즈 목록을 불러오는 중..."
+        <!-- Loading / error status during async refresh -->
+        <Grid Grid.Row="1" VerticalAlignment="Center">
+            <StackPanel x:Name="LoadingPanel"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <ui:ProgressRing Width="24" Height="24" IsIndeterminate="True" Margin="0,0,10,0"/>
+                <TextBlock Text="{x:Static lang:Resources.UI_Desc_LoadingVersions}"
+                           VerticalAlignment="Center"
+                           FontFamily="{StaticResource SCDream5}"
+                           FontSize="14"
+                           Foreground="{StaticResource SubTextBrush}"/>
+            </StackPanel>
+
+            <TextBlock x:Name="ErrorText"
+                       HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        FontFamily="{StaticResource SCDream5}"
                        FontSize="14"
-                       Foreground="{StaticResource SubTextBrush}"/>
-        </StackPanel>
+                       Foreground="#F2A6B8"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed"/>
+        </Grid>
 
         <Grid Grid.Row="2" VerticalAlignment="Bottom">
             <Grid.ColumnDefinitions>

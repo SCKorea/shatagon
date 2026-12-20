@@ -95,8 +95,16 @@ namespace SCTool_Redesigned.Pages
             SetLoading(true);
             Task.Run(() =>
             {
-                var markdown = RepositoryManager.GetReleaseNote(true);
-                ShowFlowDocument("releases", markdown, gen);
+                try
+                {
+                    var markdown = RepositoryManager.GetReleaseNote(true);
+                    ShowFlowDocument("releases", markdown, gen, cacheResult: true);
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.Error(ex, "Unable to load release notes.");
+                    ShowFlowDocument("releases", Properties.Resources.UI_Desc_UnableMarkdown, gen, cacheResult: false);
+                }
             });
         }
 
@@ -112,11 +120,26 @@ namespace SCTool_Redesigned.Pages
             }
 
             SetLoading(true);
-            Task.Run(() => ShowFlowDocument(filename, RepositoryManager.GetMarkdownDocument(filename), gen));
+            Task.Run(() =>
+            {
+                try
+                {
+                    var markdown = RepositoryManager.GetMarkdownDocument(filename);
+                    ShowFlowDocument(filename, markdown, gen, cacheResult: true);
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.Error(ex, $"Unable to load markdown document: {filename}");
+                    ShowFlowDocument(filename, Properties.Resources.UI_Desc_UnableMarkdown, gen, cacheResult: false);
+                }
+            });
         }
 
         private void SetLoading(bool loading)
         {
+            if (Dispatcher.HasShutdownStarted)
+                return;
+
             Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
             {
                 LoadingOverlay.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
@@ -136,6 +159,9 @@ namespace SCTool_Redesigned.Pages
 
         private void ApplyDocument(FlowDocument document, int generation)
         {
+            if (Dispatcher.HasShutdownStarted)
+                return;
+
             Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
             {
                 if (generation != _loadGeneration)
@@ -147,23 +173,46 @@ namespace SCTool_Redesigned.Pages
             }));
         }
 
-        private void ShowFlowDocument(string name, string markdown, int generation)
+        private void ShowFlowDocument(string name, string markdown, int generation, bool cacheResult = true)
         {
-            UI.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
+            if (Dispatcher.HasShutdownStarted)
+                return;
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(delegate
             {
                 if (generation != _loadGeneration)
                     return;
 
-                var xaml = Markdig.Wpf.Markdown.ToXaml(markdown, new MarkdownPipelineBuilder().UseSupportedExtensions().Build());
-
-                using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xaml));
-                using var reader = new XamlXmlReader(stream, new MyXamlSchemaContext());
-                if (System.Windows.Markup.XamlReader.Load(reader) is FlowDocument document)
+                try
                 {
-                    _cache[name] = document;
-                    LoadingOverlay.Visibility = Visibility.Collapsed;
-                    UI.NoteBlock.Document = document;
-                    AnimateNoteReveal();
+                    var xaml = Markdig.Wpf.Markdown.ToXaml(markdown ?? string.Empty, new MarkdownPipelineBuilder().UseSupportedExtensions().Build());
+
+                    using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xaml));
+                    using var reader = new XamlXmlReader(stream, new MyXamlSchemaContext());
+                    if (System.Windows.Markup.XamlReader.Load(reader) is FlowDocument document)
+                    {
+                        if (cacheResult)
+                            _cache[name] = document;
+
+                        NoteBlock.Document = document;
+                        AnimateNoteReveal();
+                    }
+                    else
+                    {
+                        UiMotion.SetOpacityImmediate(NoteBlock, 1);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.Error(ex, $"Unable to render markdown document: {name}");
+                    var fallback = new FlowDocument(new Paragraph(new Run(Properties.Resources.UI_Desc_UnableMarkdown.Replace("**", "").Trim())));
+                    NoteBlock.Document = fallback;
+                    UiMotion.SetOpacityImmediate(NoteBlock, 1);
+                }
+                finally
+                {
+                    if (generation == _loadGeneration)
+                        LoadingOverlay.Visibility = Visibility.Collapsed;
                 }
             }));
         }
